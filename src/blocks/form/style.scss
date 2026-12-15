@@ -1,0 +1,656 @@
+@use '../../shared/width' as *;
+
+.wp-block-elementary-form.eb-form {
+	@include eb-responsive-width-vars;
+
+	box-sizing: border-box;
+	transition:
+		border-color 0.2s ease,
+		box-shadow 0.2s ease,
+		background-color 0.2s ease;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+}
+
+@include eb-outer-box-width( '.wp-block-elementary-form.eb-form' );
+@include eb-container-overflow-guard( '.wp-block-elementary-form.eb-form' );
+
+.wp-block-elementary-form.eb-form.eb-form--has-box-shadow {
+	box-shadow: var(--eb-form-box-shadow) !important;
+}
+
+.wp-block-elementary-form.eb-form.eb-form--has-box-hover-shadow:hover {
+	box-shadow: var(--eb-form-box-hover-shadow) !important;
+}
+
+.wp-block-elementary-form.eb-form.eb-form--has-box-hover-border:hover {
+	border-color: var(--eb-form-box-hover-border) !important;
+}
+
+/* ==========================================================================
+   Form Structure, CF7 Quirks & Cloudflare Turnstile Spacing Cleanup
+   ========================================================================== */
+.wp-block-elementary-form.eb-form .wpcf7 {
+	margin: 0;
+	padding: 0;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7 .screen-reader-response {
+	position: absolute;
+	overflow: hidden;
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	width: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	word-wrap: normal !important;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form {
+	display: flex;
+	flex-direction: column;
+	row-gap: var(--eb-form-field-gap, 18px);
+	column-gap: var(--eb-form-col-gap, 18px);
+	margin: 0;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :is(
+	.hidden-fields-container,
+	div[style*="display: none"],
+	input[type="hidden"],
+	p:empty,
+	br.cf-turnstile-br,
+	.cf7-cf-turnstile br,
+	.wpcf7-turnstile br
+),
+.wp-block-elementary-form.eb-form .wpcf7-form > br,
+.wp-block-elementary-form.eb-form .wpcf7-form > p:has(> br:only-child) {
+	display: none !important;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form > p {
+	margin: 0;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form br:has(+ .wpcf7-form-control-wrap) {
+	display: none;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :is(
+	.cf7-cf-turnstile,
+	.wpcf7-turnstile,
+	.cf-turnstile
+) {
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	line-height: 0;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :has(> :is(.wpcf7-submit, input[type="submit"], button[type="submit"])) > :is(
+	.cf7-cf-turnstile,
+	.wpcf7-turnstile,
+	.cf-turnstile
+) {
+	margin-bottom: var(--eb-form-btn-mt, var(--eb-form-field-gap, 18px)) !important;
+}
+
+.wp-block-elementary-form.eb-form.eb-form--has-captcha-mt .wpcf7-form > :is(
+	.cf7-cf-turnstile,
+	.wpcf7-turnstile,
+	.cf-turnstile,
+	.wpcf7-recaptcha
+),
+.wp-block-elementary-form.eb-form.eb-form--has-captcha-mt .wpcf7-form > :has(:is(.cf7-cf-turnstile, .wpcf7-turnstile, .cf-turnstile, .g-recaptcha)) {
+	margin-top: calc(var(--eb-form-captcha-mt) - var(--eb-form-field-gap, 18px)) !important;
+}
+
+/* ==========================================================================
+   Per-Device Multi-Column Grid & Helper Classes (.eb-form-* and legacy .ef-*)
+   ========================================================================== */
+.wp-block-elementary-form.eb-form :is(.eb-form-row, .eb-form-col-2, .eb-form-col-3, .ef-row, .ef-col-2, .ef-col-3) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: var(--eb-form-field-gap, 18px);
+	column-gap: var(--eb-form-col-gap, 18px);
+
+	> p {
+		margin: 0;
+	}
+}
+
+@media (min-width: 768px) {
+	.wp-block-elementary-form.eb-form :is(.eb-form-row, .eb-form-col-2, .ef-row, .ef-col-2) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wp-block-elementary-form.eb-form :is(.eb-form-col-3, .ef-col-3) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.wp-block-elementary-form.eb-form :is(.eb-form-col-full, .ef-col-full) {
+		grid-column: 1 / -1;
+	}
+}
+
+@mixin eb-form-two-column-grid {
+	.wpcf7-form {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: var(--eb-form-field-gap, 18px);
+		column-gap: var(--eb-form-col-gap, 18px);
+	}
+
+	.wpcf7-form > :is(
+		h1, h2, h3, h4, h5, h6,
+		.wpcf7-response-output,
+		.cf7-cf-turnstile,
+		.wpcf7-turnstile,
+		.cf-turnstile,
+		.wpcf7-recaptcha,
+		input.wpcf7-submit,
+		button.wpcf7-submit,
+		input[type="submit"],
+		button[type="submit"],
+		.eb-form-row,
+		.eb-form-col-2,
+		.eb-form-col-3,
+		.eb-form-col-full,
+		.ef-row,
+		.ef-col-2,
+		.ef-col-3,
+		.ef-col-full
+	),
+	.wpcf7-form > :has(textarea),
+	.wpcf7-form > :has(.cf7-cf-turnstile),
+	.wpcf7-form > :has(.wpcf7-turnstile),
+	.wpcf7-form > :has(.cf-turnstile),
+	.wpcf7-form > :has(.g-recaptcha),
+	.wpcf7-form > :has(.wpcf7-submit),
+	.wpcf7-form > :has(input[type="submit"]),
+	.wpcf7-form > :has(button[type="submit"]),
+	.wpcf7-form > :has(.wpcf7-acceptance) {
+		grid-column: 1 / -1;
+	}
+}
+
+.wp-block-elementary-form.eb-form:not(.eb-editor-root) {
+	@media (min-width: 1025px) {
+		&.eb-form--cols-d-2 {
+			@include eb-form-two-column-grid;
+		}
+	}
+
+	@media (min-width: 768px) and (max-width: 1024px) {
+		&.eb-form--cols-t-2 {
+			@include eb-form-two-column-grid;
+		}
+	}
+
+	@media (max-width: 767px) {
+		&.eb-form--cols-m-2 {
+			@include eb-form-two-column-grid;
+		}
+	}
+}
+
+.wp-block-elementary-form.eb-form.eb-editor-root.eb-form--editor-cols-2 {
+	@include eb-form-two-column-grid;
+
+	:is(.eb-form-row, .eb-form-col-2, .ef-row, .ef-col-2) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	:is(.eb-form-col-3, .ef-col-3) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	:is(.eb-form-col-full, .ef-col-full) {
+		grid-column: 1 / -1;
+	}
+}
+
+/* ==========================================================================
+   Field Labels & Nested Control Wrapper Isolation
+   ========================================================================== */
+.wp-block-elementary-form.eb-form .wpcf7-form label {
+	display: block;
+	margin: 0;
+	font-family: var(--eb-form-label-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-label-fs, 0.9rem);
+	font-weight: var(--eb-form-label-fw, 500);
+	font-style: var(--eb-form-label-fst, normal);
+	line-height: var(--eb-form-label-lh, 1.4);
+	letter-spacing: var(--eb-form-label-ls, normal);
+	text-transform: var(--eb-form-label-tt, none);
+	color: var(--eb-form-label-color, currentColor);
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form .wpcf7-form-control-wrap {
+	display: block;
+	position: relative;
+	margin-top: var(--eb-form-label-gap, 6px);
+	font-family: var(--eb-form-input-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-input-fs, 0.95rem);
+	font-weight: var(--eb-form-input-fw, 400);
+	font-style: var(--eb-form-input-fst, normal);
+	line-height: var(--eb-form-input-lh, 1.5);
+	letter-spacing: var(--eb-form-input-ls, normal);
+	text-transform: var(--eb-form-input-tt, none);
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form > p > .wpcf7-form-control-wrap:first-child {
+	margin-top: 0;
+}
+
+/* ==========================================================================
+   Textual Inputs, Select & Textarea (Normal, Hover, Focus & Style Variations)
+   ========================================================================== */
+.wp-block-elementary-form.eb-form .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+) {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+	font-family: var(--eb-form-input-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-input-fs, 0.95rem);
+	font-weight: var(--eb-form-input-fw, 400);
+	font-style: var(--eb-form-input-fst, normal);
+	line-height: var(--eb-form-input-lh, 1.5);
+	letter-spacing: var(--eb-form-input-ls, normal);
+	text-transform: var(--eb-form-input-tt, none);
+	color: var(--eb-form-input-color, #111827);
+	background-color: var(--eb-form-input-bg, #ffffff);
+	border-style: solid;
+	border-width: var(--eb-form-input-bw, 1px);
+	border-color: var(--eb-form-input-border-color, #d1d5db);
+	border-radius: var(--eb-form-input-radius, 8px);
+	padding: var(--eb-form-input-py, 11px) var(--eb-form-input-px, 14px);
+	box-shadow: var(--eb-form-input-shadow, none);
+	transition:
+		border-color 0.18s ease,
+		background-color 0.18s ease,
+		color 0.18s ease,
+		box-shadow 0.18s ease;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form select:not([multiple]) {
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5.5 7.75L10 12.25L14.5 7.75' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.85rem center;
+	background-size: 1.05rem;
+	padding-right: calc(var(--eb-form-input-px, 14px) + 1.65rem);
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :is(input, textarea)::placeholder {
+	color: var(--eb-form-placeholder-color, #9ca3af);
+	opacity: 1;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form textarea {
+	height: var(--eb-form-textarea-min-h, 140px);
+	min-height: min(80px, var(--eb-form-textarea-min-h, 140px));
+	resize: vertical;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+):hover:where(:not(:focus):not(.wpcf7-not-valid)) {
+	background-color: var(--eb-form-input-hover-bg, var(--eb-form-input-bg, #ffffff));
+	border-color: var(--eb-form-input-hover-border, var(--eb-form-input-border-color, #d1d5db));
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+):focus {
+	outline: none;
+	color: var(--eb-form-focus-color, var(--eb-form-input-color, #111827));
+	background-color: var(--eb-form-focus-bg, var(--eb-form-input-bg, #ffffff));
+	border-color: var(--eb-form-focus-border-color, #111827);
+	box-shadow:
+		0 0 0 var(--eb-form-focus-ring-w, 3px) var(--eb-form-focus-ring-color, rgba(17, 24, 39, 0.1)),
+		var(--eb-form-input-shadow, 0 0 #0000);
+}
+
+/* Variation: Underline */
+.wp-block-elementary-form.eb-form.is-style-underline .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+) {
+	background-color: var(--eb-form-input-bg, transparent);
+	border-top-width: 0;
+	border-left-width: 0;
+	border-right-width: 0;
+	border-bottom-width: var(--eb-form-input-bw, 1.5px);
+	border-bottom-color: var(--eb-form-input-border-color, #9ca3af);
+	border-radius: var(--eb-form-input-radius, 0px);
+	padding: var(--eb-form-input-py, 10px) var(--eb-form-input-px, 2px);
+}
+
+.wp-block-elementary-form.eb-form.is-style-underline .wpcf7-form select:not([multiple]) {
+	padding-right: calc(var(--eb-form-input-px, 2px) + 1.65rem);
+	background-position: right 0.25rem center;
+}
+
+.wp-block-elementary-form.eb-form.is-style-underline .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+):hover:where(:not(:focus):not(.wpcf7-not-valid)) {
+	background-color: var(--eb-form-input-hover-bg, var(--eb-form-input-bg, transparent));
+	border-bottom-color: var(--eb-form-input-hover-border, var(--eb-form-input-border-color, #9ca3af));
+}
+
+.wp-block-elementary-form.eb-form.is-style-underline .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+):focus {
+	background-color: var(--eb-form-focus-bg, var(--eb-form-input-bg, transparent));
+	border-bottom-color: var(--eb-form-focus-border-color, #111827);
+	box-shadow: 0 var(--eb-form-focus-ring-w, 1.5px) 0 0 var(--eb-form-focus-ring-color, rgba(17, 24, 39, 0.18));
+}
+
+/* Variation: Soft Filled */
+.wp-block-elementary-form.eb-form.is-style-soft-filled .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+) {
+	background-color: var(--eb-form-input-bg, #f3f4f6);
+	border-color: var(--eb-form-input-border-color, transparent);
+	border-radius: var(--eb-form-input-radius, 10px);
+	padding: var(--eb-form-input-py, 12px) var(--eb-form-input-px, 15px);
+}
+
+.wp-block-elementary-form.eb-form.is-style-soft-filled .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+):hover:where(:not(:focus):not(.wpcf7-not-valid)) {
+	background-color: var(--eb-form-input-hover-bg, var(--eb-form-input-bg, #f3f4f6));
+	border-color: var(--eb-form-input-hover-border, var(--eb-form-input-border-color, transparent));
+}
+
+.wp-block-elementary-form.eb-form.is-style-soft-filled .wpcf7-form :is(
+	input:where(:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+	select,
+	textarea
+):focus {
+	background-color: var(--eb-form-focus-bg, #ffffff);
+	border-color: var(--eb-form-focus-border-color, #111827);
+}
+
+/* ==========================================================================
+   Checkboxes, Radios, Acceptance & File Upload
+   ========================================================================== */
+.wp-block-elementary-form.eb-form .wpcf7-form :is(input[type="checkbox"], input[type="radio"]) {
+	width: 1.05rem;
+	height: 1.05rem;
+	margin: 0;
+	flex-shrink: 0;
+	cursor: pointer;
+	accent-color: var(--eb-form-accent-color, #111827);
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form .wpcf7-list-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 1.15rem 0.4rem 0;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form .wpcf7-list-item label,
+.wp-block-elementary-form.eb-form .wpcf7-form .wpcf7-list-item-label {
+	font-family: var(--eb-form-input-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-input-fs, 0.925rem);
+	font-weight: var(--eb-form-input-fw, 400);
+	font-style: var(--eb-form-input-fst, normal);
+	line-height: var(--eb-form-input-lh, 1.45);
+	letter-spacing: var(--eb-form-input-ls, normal);
+	text-transform: var(--eb-form-input-tt, none);
+	color: var(--eb-form-option-color, var(--eb-form-input-color, currentColor));
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form .wpcf7-list-item label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	cursor: pointer;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form input[type="file"] {
+	font-family: var(--eb-form-input-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-input-fs, 0.9rem);
+	color: var(--eb-form-input-color, currentColor);
+}
+
+/* ==========================================================================
+   Submit Button (Top Spacing, Alignment, Shadows & Hover Lift)
+   ========================================================================== */
+.wp-block-elementary-form.eb-form .wpcf7-form:not(.submitting) .wpcf7-spinner {
+	display: none;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form.submitting .wpcf7-spinner {
+	display: inline-block;
+	vertical-align: middle;
+	margin: 0 0 0 12px;
+}
+
+.wp-block-elementary-form.eb-form.eb-form--has-btn-mt .wpcf7-form > :is(
+	input.wpcf7-submit,
+	button.wpcf7-submit,
+	input[type="submit"],
+	button[type="submit"]
+),
+.wp-block-elementary-form.eb-form.eb-form--has-btn-mt .wpcf7-form > :has(:is(.wpcf7-submit, input[type="submit"], button[type="submit"])):not(:has(:is(.cf7-cf-turnstile, .wpcf7-turnstile, .cf-turnstile, input:not([type="submit"]):not([type="hidden"]), textarea, select))) {
+	margin-top: calc(var(--eb-form-btn-mt) - var(--eb-form-field-gap, 18px));
+}
+
+.wp-block-elementary-form.eb-form.eb-form--btn-align-left .wpcf7-form > :has(:is(.wpcf7-submit, input[type="submit"], button[type="submit"])) {
+	text-align: left;
+}
+.wp-block-elementary-form.eb-form.eb-form--btn-align-left .wpcf7-form > :is(input.wpcf7-submit, button.wpcf7-submit, input[type="submit"], button[type="submit"]) {
+	align-self: flex-start;
+	justify-self: start;
+}
+
+.wp-block-elementary-form.eb-form.eb-form--btn-align-center .wpcf7-form > :has(:is(.wpcf7-submit, input[type="submit"], button[type="submit"])) {
+	text-align: center;
+}
+.wp-block-elementary-form.eb-form.eb-form--btn-align-center .wpcf7-form > :is(input.wpcf7-submit, button.wpcf7-submit, input[type="submit"], button[type="submit"]) {
+	align-self: center;
+	justify-self: center;
+}
+
+.wp-block-elementary-form.eb-form.eb-form--btn-align-right .wpcf7-form > :has(:is(.wpcf7-submit, input[type="submit"], button[type="submit"])) {
+	text-align: right;
+}
+.wp-block-elementary-form.eb-form.eb-form--btn-align-right .wpcf7-form > :is(input.wpcf7-submit, button.wpcf7-submit, input[type="submit"], button[type="submit"]) {
+	align-self: flex-end;
+	justify-self: end;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :is(
+	input.wpcf7-submit,
+	button.wpcf7-submit,
+	input[type="submit"],
+	button[type="submit"]
+) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	margin: 0;
+	cursor: pointer;
+	appearance: none;
+	text-decoration: none;
+	font-family: var(--eb-form-btn-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-btn-fs, 0.95rem);
+	font-weight: var(--eb-form-btn-fw, 600);
+	font-style: var(--eb-form-btn-fst, normal);
+	line-height: var(--eb-form-btn-lh, 1.25);
+	letter-spacing: var(--eb-form-btn-ls, normal);
+	text-transform: var(--eb-form-btn-tt, none);
+	color: var(--eb-form-btn-color, #ffffff);
+	-webkit-text-fill-color: var(--eb-form-btn-color, #ffffff);
+	background-color: var(--eb-form-btn-bg, #111827);
+	background-image: none;
+	border-style: solid;
+	border-width: var(--eb-form-btn-bw, 1px);
+	border-color: var(--eb-form-btn-border-color, var(--eb-form-btn-bg, #111827));
+	border-radius: var(--eb-form-btn-radius, 8px);
+	padding: var(--eb-form-btn-py, 12px) var(--eb-form-btn-px, 26px);
+	box-shadow: var(--eb-form-btn-shadow, none);
+	transition:
+		background-color 0.18s ease,
+		color 0.18s ease,
+		border-color 0.18s ease,
+		box-shadow 0.2s ease,
+		transform 0.18s ease,
+		opacity 0.18s ease;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form :is(
+	input.wpcf7-submit,
+	button.wpcf7-submit,
+	input[type="submit"],
+	button[type="submit"]
+):is(:hover, :focus-visible) {
+	color: var(--eb-form-btn-hover-color, var(--eb-form-btn-color, #ffffff));
+	-webkit-text-fill-color: var(--eb-form-btn-hover-color, var(--eb-form-btn-color, #ffffff));
+	background-color: var(
+		--eb-form-btn-hover-bg,
+		color-mix(in srgb, var(--eb-form-btn-bg, #111827) 85%, #000000)
+	);
+	background-image: none;
+	border-color: var(
+		--eb-form-btn-hover-border-color,
+		var(
+			--eb-form-btn-hover-bg,
+			color-mix(in srgb, var(--eb-form-btn-border-color, var(--eb-form-btn-bg, #111827)) 85%, #000000)
+		)
+	);
+	box-shadow: var(--eb-form-btn-hover-shadow, var(--eb-form-btn-shadow, none));
+}
+
+.wp-block-elementary-form.eb-form.eb-form--btn-hover-lift .wpcf7-form :is(
+	input.wpcf7-submit,
+	button.wpcf7-submit,
+	input[type="submit"],
+	button[type="submit"]
+):hover {
+	transform: translateY(-2px);
+}
+
+.wp-block-elementary-form.eb-form.eb-form--btn-width-full .wpcf7-form :is(
+	input.wpcf7-submit,
+	button.wpcf7-submit,
+	input[type="submit"],
+	button[type="submit"]
+) {
+	display: flex;
+	width: 100%;
+	align-self: stretch;
+	justify-self: stretch;
+	text-align: center;
+}
+
+.wp-block-elementary-form.eb-form.eb-form--btn-width-custom .wpcf7-form :is(
+	input.wpcf7-submit,
+	button.wpcf7-submit,
+	input[type="submit"],
+	button[type="submit"]
+) {
+	min-width: var(--eb-form-btn-min-w, 180px);
+	max-width: 100%;
+}
+
+/* ==========================================================================
+   Validation Field Tips & Bottom Response Notices
+   ========================================================================== */
+.wp-block-elementary-form.eb-form:not(.is-style-underline) .wpcf7-form :is(
+	input.wpcf7-not-valid,
+	select.wpcf7-not-valid,
+	textarea.wpcf7-not-valid
+) {
+	border-color: var(--eb-form-invalid-border, #dc2626);
+}
+
+.wp-block-elementary-form.eb-form.is-style-underline .wpcf7-form :is(
+	input.wpcf7-not-valid,
+	select.wpcf7-not-valid,
+	textarea.wpcf7-not-valid
+) {
+	border-bottom-color: var(--eb-form-invalid-border, #dc2626);
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form .wpcf7-not-valid-tip {
+	display: block;
+	margin-top: 5px;
+	font-family: var(--eb-form-notice-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-tip-fs, 0.825rem);
+	font-weight: 500;
+	font-style: normal;
+	line-height: 1.4;
+	letter-spacing: normal;
+	text-transform: none;
+	color: var(--eb-form-tip-color, #dc2626);
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form .wpcf7-response-output {
+	display: block;
+	width: 100%;
+	margin: 4px 0 0;
+	padding: var(--eb-form-notice-py, 13px) var(--eb-form-notice-px, 16px);
+	border-style: solid;
+	border-width: 1px;
+	border-radius: var(--eb-form-notice-radius, 8px);
+	font-family: var(--eb-form-notice-ff, var(--eb-form-site-ff, inherit));
+	font-size: var(--eb-form-notice-fs, 0.92rem);
+	font-weight: 500;
+	font-style: normal;
+	line-height: 1.5;
+	letter-spacing: normal;
+	text-transform: none;
+	overflow-wrap: break-word;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form.init .wpcf7-response-output,
+.wp-block-elementary-form.eb-form .wpcf7-form.resetting .wpcf7-response-output,
+.wp-block-elementary-form.eb-form .wpcf7-form.submitting .wpcf7-response-output {
+	display: none;
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form.sent .wpcf7-response-output {
+	color: var(--eb-form-success-color, #14532d);
+	background-color: var(--eb-form-success-bg, #f0fdf4);
+	border-color: var(--eb-form-success-border, #16a34a);
+}
+
+.wp-block-elementary-form.eb-form .wpcf7-form:is(
+	.invalid,
+	.unaccepted,
+	.failed,
+	.aborted,
+	.spam
+) .wpcf7-response-output {
+	color: var(--eb-form-error-color, #7f1d1d);
+	background-color: var(--eb-form-error-bg, #fef2f2);
+	border-color: var(--eb-form-error-border, #dc2626);
+}

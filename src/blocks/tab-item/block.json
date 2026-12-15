@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "elementary/tab-item",
+	"version": "1.0.0",
+	"title": "Tab Item",
+	"category": "elementary",
+	"parent": [ "elementary/tabs" ],
+	"description": "Single tab and accordion content panel inside Elementary Tabs.",
+	"textdomain": "elementary-blocks",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"subtitle": {
+			"type": "string",
+			"default": ""
+		},
+		"anchorSlug": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"customClassName": true
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

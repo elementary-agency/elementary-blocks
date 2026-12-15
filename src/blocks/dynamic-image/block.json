@@ -1,0 +1,78 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "elementary/dynamic-image",
+	"version": "1.0.0",
+	"title": "Elementary Dynamic Image",
+	"category": "elementary",
+	"description": "Display high-resolution dynamic images from custom post meta fields in Full Site Editing templates and Query Loops.",
+	"keywords": [
+		"dynamic",
+		"image",
+		"meta",
+		"custom field",
+		"catalog",
+		"elementary"
+	],
+	"textdomain": "elementary-blocks",
+	"usesContext": [ "postId", "postType" ],
+	"attributes": {
+		"widthDesktop": {
+			"type": "number",
+			"default": 100
+		},
+		"widthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"widthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"metaKey": {
+			"type": "string",
+			"default": ""
+		},
+		"aspectRatio": {
+			"type": "string",
+			"default": "auto"
+		},
+		"objectFit": {
+			"type": "string",
+			"default": "cover"
+		},
+		"imageSize": {
+			"type": "string",
+			"default": "full"
+		},
+		"loadingMode": {
+			"type": "string",
+			"default": "lazy"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalDefaultControls": {
+				"color": true,
+				"radius": true,
+				"width": true
+			}
+		},
+		"shadow": true
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

@@ -1,0 +1,219 @@
+@use '../../shared/editor-ui';
+
+.wp-block-elementary-gallery.eb-gallery--editor {
+	min-height: 80px;
+
+	&[data-eb-device="desktop"] {
+		--eb-gal-spv: var(--eb-gal-spv-desktop, 3);
+		--eb-gal-cols: var(--eb-gal-cols-desktop, 4);
+		--eb-gal-gap: var(--eb-gal-gap-desktop, 24px);
+		--eb-gal-ratio: var(--eb-gal-ratio-desktop, auto);
+		--eb-gal-stage-pad: var(--eb-gal-stage-pad-desktop, 60px);
+		--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-desktop, 0px);
+		--eb-gal-arrow-size: var(--eb-gal-arrow-size-desktop, 44px);
+		--eb-gal-arrow-icon: var(--eb-gal-arrow-icon-desktop, 20px);
+	}
+
+	&[data-eb-device="tablet"] {
+		--eb-gal-spv: var(--eb-gal-spv-tablet, 2);
+		--eb-gal-cols: var(--eb-gal-cols-tablet, 2);
+		--eb-gal-gap: var(--eb-gal-gap-tablet, 16px);
+		--eb-gal-ratio: var(--eb-gal-ratio-tablet, auto);
+		--eb-gal-stage-pad: var(--eb-gal-stage-pad-tablet, 0px);
+		--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-tablet, 12px);
+		--eb-gal-arrow-size: var(--eb-gal-arrow-size-tablet, 40px);
+		--eb-gal-arrow-icon: var(--eb-gal-arrow-icon-tablet, 18px);
+	}
+
+	&[data-eb-device="mobile"] {
+		--eb-gal-spv: var(--eb-gal-spv-mobile, 1);
+		--eb-gal-cols: var(--eb-gal-cols-mobile, 1);
+		--eb-gal-gap: var(--eb-gal-gap-mobile, 12px);
+		--eb-gal-ratio: var(--eb-gal-ratio-mobile, auto);
+		--eb-gal-stage-pad: var(--eb-gal-stage-pad-mobile, 0px);
+		--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-mobile, 8px);
+		--eb-gal-arrow-size: var(--eb-gal-arrow-size-mobile, 36px);
+		--eb-gal-arrow-icon: var(--eb-gal-arrow-icon-mobile, 16px);
+	}
+
+	.eb-gallery-editor-track {
+		display: flex;
+		align-items: stretch;
+		gap: var(--eb-gal-gap, 24px);
+		transition: transform var(--eb-gal-transition-speed, 500ms) ease;
+		transform: translate3d(
+			calc(
+				var(--eb-gal-preview-index, 0) * -1 *
+					(
+						(100% - (var(--eb-gal-spv, 3) - 1) * var(--eb-gal-gap, 24px)) /
+							var(--eb-gal-spv, 3) + var(--eb-gal-gap, 24px)
+					)
+			),
+			0,
+			0
+		);
+	}
+
+	.eb-gallery-slide {
+		display: flex;
+		flex: 0 0
+			calc(
+				(100% - (var(--eb-gal-spv, 3) - 1) * var(--eb-gal-gap, 24px)) /
+					var(--eb-gal-spv, 3)
+			);
+		min-width: 0;
+	}
+
+	&.eb-gallery--editor-has-ratio {
+		.eb-gallery-card__media {
+			aspect-ratio: var(--eb-gal-ratio, auto);
+		}
+		.eb-gallery-card__image {
+			height: 100% !important;
+			object-fit: var(--eb-gal-object-fit, cover);
+		}
+	}
+
+	&.eb-gallery--mode-gallery {
+		&[data-eb-device="desktop"].eb-gallery--mosaic-d,
+		&[data-eb-device="tablet"].eb-gallery--mosaic-t,
+		&[data-eb-device="mobile"].eb-gallery--mosaic-m {
+			.eb-gallery-track {
+				display: block;
+				column-count: var(--eb-gal-cols, 4);
+				column-gap: var(--eb-gal-gap, 24px);
+			}
+			.eb-gallery-item {
+				display: inline-block;
+				width: 100%;
+				vertical-align: top;
+				break-inside: avoid;
+				page-break-inside: avoid;
+				margin-bottom: var(--eb-gal-gap, 24px);
+			}
+		}
+
+		&[data-eb-device="desktop"].eb-gallery--fixed-d,
+		&[data-eb-device="tablet"].eb-gallery--fixed-t,
+		&[data-eb-device="mobile"].eb-gallery--fixed-m {
+			.eb-gallery-track {
+				display: grid;
+				grid-template-columns: repeat(var(--eb-gal-cols, 4), minmax(0, 1fr));
+				gap: var(--eb-gal-gap, 24px);
+			}
+			.eb-gallery-item {
+				min-width: 0;
+			}
+		}
+	}
+}
+
+.eb-gallery-media-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.eb-gallery-sortable-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.eb-gallery-sortable-item {
+	position: relative;
+	aspect-ratio: 1 / 1;
+	border-radius: 5px;
+	overflow: hidden;
+	border: 1px solid #cbd5e1;
+	cursor: grab;
+	background: #f8fafc;
+
+	&.is-selected {
+		outline: 2px solid #111827;
+		outline-offset: 1px;
+	}
+
+	&.is-dragging {
+		opacity: 0.45;
+	}
+
+	&.is-drag-over {
+		outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+		outline-offset: 1px;
+	}
+
+	&__img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		pointer-events: none;
+	}
+
+	&__controls {
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		display: flex;
+		justify-content: space-between;
+		background: rgba(15, 23, 42, 0.75);
+		padding: 2px;
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+
+	&:hover &__controls,
+	&:focus-within &__controls {
+		opacity: 1;
+	}
+}
+
+.eb-gallery-sortable-btn {
+	appearance: none;
+	border: 0;
+	background: transparent;
+	color: #ffffff;
+	font-size: 13px;
+	line-height: 1;
+	padding: 3px 5px;
+	cursor: pointer;
+	border-radius: 2px;
+
+	&:hover:not(:disabled) {
+		background: rgba(255, 255, 255, 0.2);
+	}
+
+	&:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+
+	&.is-remove:hover {
+		background: #dc2626;
+	}
+}
+
+.eb-gallery-item-meta {
+	margin-top: 12px;
+	padding: 10px 12px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+
+	&__heading {
+		display: block;
+		margin-bottom: 8px;
+		font-size: 11px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: #334155;
+	}
+}
+
+.eb-gallery-notice {
+	margin: 0 0 14px;
+}

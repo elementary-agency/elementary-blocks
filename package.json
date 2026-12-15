@@ -1,0 +1,29 @@
+{
+	"name": "elementary-blocks",
+	"version": "1.0.0",
+	"description": "Lightweight, FSE-native Gutenberg block suite by Elementary Agency (Gallery, Info Box, Tabs, Form, Dynamic Image).",
+	"homepage": "https://elementary.com.tr",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/elementary-agency/elementary-blocks.git"
+	},
+	"author": {
+		"name": "Elementary Agency",
+		"url": "https://elementary.com.tr"
+	},
+	"license": "GPL-2.0-or-later",
+	"private": true,
+	"scripts": {
+		"start": "wp-scripts start --webpack-copy-php",
+		"build": "wp-scripts build --webpack-copy-php",
+		"lint:js": "wp-scripts lint-js",
+		"lint:css": "wp-scripts lint-style",
+		"package": "npm run build && rm -rf dist elementary-blocks.zip && mkdir -p dist/elementary-blocks && cp elementary-blocks.php readme.txt LICENSE dist/elementary-blocks/ && cp -R includes build dist/elementary-blocks/ && (cd dist && zip -rq ../elementary-blocks.zip elementary-blocks -x '*.DS_Store') && rm -rf dist"
+	},
+	"dependencies": {
+		"swiper": "^11.2.0"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.7.0"
+	}
+}

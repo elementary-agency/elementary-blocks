@@ -1,0 +1,417 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "elementary/form",
+	"version": "1.0.0",
+	"title": "Elementary Form",
+	"category": "elementary",
+	"description": "Visual FSE form styler for Contact Form 7 with full Font Library typography, responsive container widths, shadows, and complete submit button control.",
+	"keywords": [
+		"form",
+		"contact form 7",
+		"cf7",
+		"elementary",
+		"fse"
+	],
+	"textdomain": "elementary-blocks",
+	"styles": [
+		{
+			"name": "default",
+			"label": "Outlined",
+			"isDefault": true
+		},
+		{
+			"name": "underline",
+			"label": "Underline"
+		},
+		{
+			"name": "soft-filled",
+			"label": "Soft Filled"
+		}
+	],
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"gradients": true,
+			"text": true,
+			"link": false
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"shadow": true,
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalDefaultControls": {
+				"color": true,
+				"radius": true,
+				"width": true
+			}
+		}
+	},
+	"attributes": {
+		"formId": {
+			"type": "number",
+			"default": 0
+		},
+		"widthDesktop": {
+			"type": "number",
+			"default": 100
+		},
+		"widthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"widthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"columnsDesktop": {
+			"type": "string",
+			"default": "1"
+		},
+		"columnsTablet": {
+			"type": "string",
+			"default": "1"
+		},
+		"columnsMobile": {
+			"type": "string",
+			"default": "1"
+		},
+		"fieldGap": {
+			"type": "number",
+			"default": -1
+		},
+		"columnGap": {
+			"type": "number",
+			"default": -1
+		},
+		"captchaTopSpacing": {
+			"type": "number",
+			"default": -1
+		},
+		"boxHoverBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"boxShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"boxHoverShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"boxShadowColor": {
+			"type": "string",
+			"default": ""
+		},
+		"labelFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"labelFontSize": {
+			"type": "string",
+			"default": ""
+		},
+		"labelFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"labelFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"labelLineHeight": {
+			"type": "string",
+			"default": ""
+		},
+		"labelLetterSpacing": {
+			"type": "string",
+			"default": ""
+		},
+		"labelTransform": {
+			"type": "string",
+			"default": ""
+		},
+		"labelColor": {
+			"type": "string",
+			"default": ""
+		},
+		"labelSpacing": {
+			"type": "number",
+			"default": -1
+		},
+		"inputFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"inputFontSize": {
+			"type": "string",
+			"default": ""
+		},
+		"inputFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"inputFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"inputLineHeight": {
+			"type": "string",
+			"default": ""
+		},
+		"inputLetterSpacing": {
+			"type": "string",
+			"default": ""
+		},
+		"inputTransform": {
+			"type": "string",
+			"default": ""
+		},
+		"inputTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputPlaceholderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputHoverBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputHoverBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputBorderWidth": {
+			"type": "number",
+			"default": -1
+		},
+		"inputBorderRadius": {
+			"type": "number",
+			"default": -1
+		},
+		"inputPaddingY": {
+			"type": "number",
+			"default": -1
+		},
+		"inputPaddingX": {
+			"type": "number",
+			"default": -1
+		},
+		"inputShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"inputFocusTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputFocusBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputFocusBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputFocusRingColor": {
+			"type": "string",
+			"default": ""
+		},
+		"inputFocusRingWidth": {
+			"type": "number",
+			"default": -1
+		},
+		"textareaMinHeight": {
+			"type": "number",
+			"default": -1
+		},
+		"accentColor": {
+			"type": "string",
+			"default": ""
+		},
+		"optionTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonFontSize": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonLineHeight": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonLetterSpacing": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonTransform": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonTopSpacing": {
+			"type": "number",
+			"default": -1
+		},
+		"buttonWidthMode": {
+			"type": "string",
+			"default": "auto"
+		},
+		"buttonMinWidth": {
+			"type": "number",
+			"default": -1
+		},
+		"buttonAlign": {
+			"type": "string",
+			"default": "left"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonHoverTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonHoverBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonHoverBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonBorderWidth": {
+			"type": "number",
+			"default": -1
+		},
+		"buttonBorderRadius": {
+			"type": "number",
+			"default": -1
+		},
+		"buttonPaddingY": {
+			"type": "number",
+			"default": -1
+		},
+		"buttonPaddingX": {
+			"type": "number",
+			"default": -1
+		},
+		"buttonShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"buttonHoverShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"buttonShadowColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonHoverLift": {
+			"type": "boolean",
+			"default": false
+		},
+		"noticeFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"fieldErrorFontSize": {
+			"type": "string",
+			"default": ""
+		},
+		"fieldErrorColor": {
+			"type": "string",
+			"default": ""
+		},
+		"fieldErrorBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"noticeFontSize": {
+			"type": "string",
+			"default": ""
+		},
+		"noticeRadius": {
+			"type": "number",
+			"default": -1
+		},
+		"noticePaddingY": {
+			"type": "number",
+			"default": -1
+		},
+		"noticePaddingX": {
+			"type": "number",
+			"default": -1
+		},
+		"successTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"successBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"successBorderColor": {
+			"type": "string",
+			"default": ""
+		},
+		"errorTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"errorBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"errorBorderColor": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

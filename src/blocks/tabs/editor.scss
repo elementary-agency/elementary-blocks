@@ -1,0 +1,206 @@
+@use '../../shared/editor-ui';
+
+.wp-block-elementary-tabs.eb-tabs--editor {
+	border: 1px dashed rgba(107, 114, 128, 0.35);
+	border-radius: 10px;
+	padding: 14px;
+}
+
+.eb-tabs-editor-topbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 10px;
+	margin-bottom: 14px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+	&__left,
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.eb-responsive-label {
+		width: auto;
+	}
+}
+
+.eb-tabs-editor-badge {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #1e293b;
+	background: #e2e8f0;
+	padding: 3px 8px;
+	border-radius: 4px;
+}
+
+.eb-tabs-editor-mode-hint {
+	font-size: 12px;
+	color: #64748b;
+	font-weight: 500;
+}
+
+.eb-tabs-editor-stage {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+.eb-tabs--editor.eb-tabs--preview-horizontal {
+	.eb-tabs-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--eb-tabs-gap, 8px);
+		margin-bottom: var(--eb-tabs-nav-mb, 24px);
+	}
+
+	&.eb-tabs--align-center .eb-tabs-nav {
+		justify-content: center;
+	}
+
+	&.eb-tabs--align-right .eb-tabs-nav {
+		justify-content: flex-end;
+	}
+
+	&.eb-tabs--align-stretch .eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+		flex: 1 1 0%;
+	}
+
+	&.eb-tabs--has-nav-border .eb-tabs-nav {
+		border-bottom: 1px solid var(--eb-tabs-nav-border, #e5e7eb);
+		padding-bottom: var(--eb-tabs-gap, 8px);
+	}
+}
+
+.eb-tabs--editor.eb-tabs--preview-vertical {
+	.eb-tabs-editor-stage {
+		flex-direction: row;
+		align-items: flex-start;
+		gap: var(--eb-tabs-vgap, 28px);
+	}
+
+	&.eb-tabs--vpos-right .eb-tabs-editor-stage {
+		flex-direction: row-reverse;
+	}
+
+	.eb-tabs-nav {
+		display: flex;
+		flex-direction: column;
+		flex: 0 0 var(--eb-tabs-vnav-width, 280px);
+		width: var(--eb-tabs-vnav-width, 280px);
+		gap: var(--eb-tabs-gap, 8px);
+		margin-bottom: 0;
+
+		> button.eb-tabs-btn[type="button"] {
+			width: 100%;
+			align-items: flex-start;
+			text-align: left;
+		}
+	}
+
+	&.eb-tabs--has-indicator .eb-tabs-nav > button.eb-tabs-btn[type="button"]::after {
+		top: 0;
+		bottom: 0;
+		left: 0;
+		right: auto;
+		width: var(--eb-tabs-indicator-h, 0px);
+		height: auto;
+	}
+}
+
+.wp-block-elementary-tabs.eb-tabs--editor .eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+	font-size: var(--eb-tabs-fs-current, 16px);
+}
+
+.eb-tabs--editor.eb-tabs--preview-accordion {
+	.eb-tabs-editor-stage {
+		display: flex;
+		flex-direction: column;
+		gap: var(--eb-tabs-acc-gap, 12px);
+	}
+}
+
+.wp-block-elementary-tabs button.eb-tabs-acc-btn.eb-tabs-editor-acc-trigger.is-open[type="button"],
+.wp-block-elementary-tabs button.eb-tabs-acc-btn.eb-tabs-editor-acc-trigger.is-open[type="button"]:hover,
+.wp-block-elementary-tabs button.eb-tabs-acc-btn.eb-tabs-editor-acc-trigger.is-open[type="button"]:focus {
+	background: var(--eb-tabs-acc-active-bg, transparent);
+	border-color: var(--eb-tabs-acc-active-border, #111827);
+}
+
+.eb-tabs--editor.eb-tabs--icon-plus-x .eb-tabs-editor-acc-trigger.is-open .eb-tabs-acc-icon svg {
+	transform: rotate(45deg);
+}
+
+.eb-tabs--editor.eb-tabs--icon-plus-minus .eb-tabs-editor-acc-trigger.is-open .eb-tabs-icon-line--v {
+	transform: scaleY(0);
+	opacity: 0;
+}
+
+.eb-tabs--editor.eb-tabs--icon-chevron .eb-tabs-editor-acc-trigger.is-open .eb-tabs-acc-icon svg {
+	transform: rotate(180deg);
+}
+
+.eb-tabs-editor-panels {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+	padding: var(--eb-tabs-panel-pad-current, 24px);
+	background: var(--eb-tabs-panel-bg, transparent);
+	border: var(--eb-tabs-panel-bw, 1px) solid var(--eb-tabs-panel-border, #e5e7eb);
+	border-radius: var(--eb-tabs-panel-radius, 8px);
+}
+
+.eb-tabs-editor-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	padding: 10px 12px;
+	margin-bottom: 16px;
+	background: rgba(241, 245, 249, 0.85);
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+}
+
+.eb-tabs-editor-field {
+	flex: 2 1 220px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+
+	&--sub {
+		flex: 1 1 150px;
+	}
+
+	&__label {
+		font-size: 11px;
+		font-weight: 600;
+		color: #475569;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+
+	&__input {
+		width: 100%;
+		padding: 6px 10px;
+		font-size: 14px;
+		color: #0f172a;
+		background: #ffffff;
+		border: 1px solid #cbd5e1;
+		border-radius: 4px;
+		box-sizing: border-box;
+
+		&:focus {
+			outline: 2px solid #111827;
+			border-color: transparent;
+		}
+	}
+}

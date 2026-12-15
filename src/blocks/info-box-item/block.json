@@ -1,0 +1,44 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "elementary/info-box-item",
+	"version": "1.0.0",
+	"title": "Info Box Card",
+	"category": "elementary",
+	"parent": [ "elementary/info-box" ],
+	"description": "Flexible InnerBlocks card item inside Elementary Info Box.",
+	"keywords": [
+		"card",
+		"box",
+		"item",
+		"slide",
+		"elementary"
+	],
+	"textdomain": "elementary-blocks",
+	"supports": {
+		"reusable": false,
+		"html": false,
+		"customClassName": true,
+		"anchor": true
+	},
+	"attributes": {
+		"verticalAlign": {
+			"type": "string",
+			"default": ""
+		},
+		"cardLinkUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"cardLinkNewTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"cardLinkAriaLabel": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

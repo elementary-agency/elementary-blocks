@@ -1,0 +1,92 @@
+/**
+ * Elementary Blocks — Unified Responsive Container Width & Overflow Protection.
+ * Breakpoints: Desktop (1025px+), Tablet (768px–1024px), Mobile (0–767px).
+ */
+
+@mixin eb-responsive-width-vars {
+	&:not(.eb-editor-root) {
+		@media (min-width: 1025px) {
+			--eb-width: var(--eb-width-d, 100%);
+			--eb-w-scale: var(--eb-w-scale-d, 1);
+		}
+
+		@media (min-width: 768px) and (max-width: 1024px) {
+			--eb-width: var(--eb-width-t, 100%);
+			--eb-w-scale: var(--eb-w-scale-t, 1);
+		}
+
+		@media (max-width: 767px) {
+			--eb-width: var(--eb-width-m, 100%);
+			--eb-w-scale: var(--eb-w-scale-m, 1);
+		}
+	}
+
+	&.eb-editor-root {
+		&[data-eb-device="desktop"] {
+			--eb-width: var(--eb-width-d, 100%);
+			--eb-w-scale: var(--eb-w-scale-d, 1);
+		}
+
+		&[data-eb-device="tablet"] {
+			--eb-width: var(--eb-width-t, 100%);
+			--eb-w-scale: var(--eb-w-scale-t, 1);
+		}
+
+		&[data-eb-device="mobile"] {
+			--eb-width: var(--eb-width-m, 100%);
+			--eb-w-scale: var(--eb-w-scale-m, 1);
+		}
+	}
+}
+
+// Centered inner shell for multi-element blocks (Gallery, Info Box, Tabs).
+@mixin eb-centered-shell {
+	width: var(--eb-width, 100%);
+	max-width: min(100%, 100vw);
+	min-width: 0;
+	margin-inline: auto;
+}
+
+// Outer wrapper scaling for blocks whose border/background/ratio lives on the root element (Form, Dynamic Image).
+@mixin eb-outer-box-width( $block-selector ) {
+	#{ $block-selector }.eb-has-custom-width {
+		width: var(--eb-width, 100%);
+		max-width: 100%;
+		margin-inline: auto;
+	}
+
+	.is-layout-constrained > #{ $block-selector }.eb-has-custom-width:not(.alignwide):not(.alignfull) {
+		width: calc(min(100%, var(--wp--style--global--content-size, 100%)) * var(--eb-w-scale, 1));
+	}
+
+	.is-layout-constrained > #{ $block-selector }.eb-has-custom-width.alignwide {
+		width: calc(min(100%, var(--wp--style--global--wide-size, 100%)) * var(--eb-w-scale, 1));
+	}
+
+	.is-layout-constrained > #{ $block-selector }.eb-has-custom-width.alignfull {
+		width: calc(100% * var(--eb-w-scale, 1));
+	}
+}
+
+// Prevents Swiper & Grid width overflow inside Flex, Stack, Grid, and Spectra containers.
+@mixin eb-container-overflow-guard( $block-selector ) {
+	:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container)
+		> #{ $block-selector }.alignfull {
+		width: auto;
+		max-width: none;
+	}
+
+	:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
+		> #{ $block-selector },
+	:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
+		> #{ $block-selector }.alignfull {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+	}
+
+	.is-layout-flex:not(.is-vertical) > #{ $block-selector }:not(.eb-has-custom-width),
+	.is-layout-flex:not(.is-vertical) > #{ $block-selector }.alignfull:not(.eb-has-custom-width) {
+		flex: 1 1 0%;
+	}
+}

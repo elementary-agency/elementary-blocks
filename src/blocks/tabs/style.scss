@@ -1,0 +1,574 @@
+@use '../../shared/width' as *;
+
+.wp-block-elementary-tabs.eb-tabs {
+	@include eb-responsive-width-vars;
+
+	position: relative;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+}
+
+@include eb-container-overflow-guard( '.wp-block-elementary-tabs.eb-tabs' );
+
+.eb-tabs-shell {
+	@include eb-centered-shell;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Tab Trigger Button (.eb-tabs-btn)
+   -------------------------------------------------------------------------- */
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	margin: 0;
+	padding: var(--eb-tabs-py, 12px) var(--eb-tabs-px, 20px);
+	font-family: inherit;
+	font-weight: var(--eb-tabs-fw, 600);
+	line-height: 1.35;
+	text-transform: none;
+	letter-spacing: normal;
+	color: var(--eb-tabs-color, #374151) !important;
+	-webkit-text-fill-color: currentColor;
+	background: var(--eb-tabs-bg, transparent);
+	border: var(--eb-tabs-bw, 1px) solid var(--eb-tabs-border, #e5e7eb);
+	border-radius: var(--eb-tabs-radius, 6px);
+	box-shadow: none;
+	cursor: pointer;
+	text-align: center;
+	text-decoration: none;
+	appearance: none;
+	transition:
+		color var(--eb-tabs-duration, 280ms) ease,
+		background-color var(--eb-tabs-duration, 280ms) ease,
+		border-color var(--eb-tabs-duration, 280ms) ease;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"] .eb-tabs-label,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"] .eb-tabs-subtitle {
+	color: var(--eb-tabs-color, #374151) !important;
+	-webkit-text-fill-color: currentColor;
+	transition: color var(--eb-tabs-duration, 280ms) ease;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"]:focus {
+	color: var(--eb-tabs-color, #374151) !important;
+	background: var(--eb-tabs-bg, transparent);
+	border-color: var(--eb-tabs-border, #e5e7eb);
+	box-shadow: none;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"]:focus .eb-tabs-label,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"]:focus .eb-tabs-subtitle {
+	color: var(--eb-tabs-color, #374151) !important;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"]:hover {
+	color: var(--eb-tabs-hover-color, #111827) !important;
+	background: var(--eb-tabs-hover-bg, #f3f4f6);
+	border-color: var(--eb-tabs-hover-border, #d1d5db);
+	box-shadow: none;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"]:hover .eb-tabs-label,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"]:hover .eb-tabs-subtitle {
+	color: var(--eb-tabs-hover-color, #111827) !important;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active:hover,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active:focus {
+	color: var(--eb-tabs-active-color, #ffffff) !important;
+	background: var(--eb-tabs-active-bg, #111827);
+	border-color: var(--eb-tabs-active-border, #111827);
+	box-shadow: none;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active .eb-tabs-label,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active .eb-tabs-subtitle,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active:hover .eb-tabs-label,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active:hover .eb-tabs-subtitle,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active:focus .eb-tabs-label,
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active:focus .eb-tabs-subtitle {
+	color: var(--eb-tabs-active-color, #ffffff) !important;
+}
+
+.wp-block-elementary-tabs .eb-tabs-nav > button.eb-tabs-btn[type="button"]:focus-visible,
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"]:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.wp-block-elementary-tabs .eb-tabs-label {
+	display: block;
+}
+
+.wp-block-elementary-tabs .eb-tabs-subtitle {
+	display: block;
+	font-size: 0.82em;
+	font-weight: 400;
+	opacity: 0.8;
+}
+
+.wp-block-elementary-tabs.eb-tabs--has-indicator .eb-tabs-nav > button.eb-tabs-btn[type="button"]::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: var(--eb-tabs-indicator-h, 0px);
+	background: var(--eb-tabs-indicator, #111827);
+	opacity: 0;
+	transition: opacity var(--eb-tabs-duration, 280ms) ease;
+	pointer-events: none;
+}
+
+.wp-block-elementary-tabs.eb-tabs--has-indicator .eb-tabs-nav > button.eb-tabs-btn[type="button"].is-active::after {
+	opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Accordion Trigger Button & Icon (.eb-tabs-acc-btn)
+   -------------------------------------------------------------------------- */
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"] {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: var(--eb-tabs-acc-icon-gap, 14px);
+	width: 100%;
+	margin: 0;
+	padding: var(--eb-tabs-acc-py, 16px) var(--eb-tabs-acc-px, 18px);
+	font-family: inherit;
+	font-size: var(--eb-tabs-acc-fs, 17px);
+	font-weight: var(--eb-tabs-acc-fw, 500);
+	line-height: 1.35;
+	text-transform: none;
+	letter-spacing: normal;
+	color: var(--eb-tabs-acc-color, #111827) !important;
+	-webkit-text-fill-color: currentColor;
+	background: var(--eb-tabs-acc-bg, transparent);
+	border: var(--eb-tabs-acc-bw, 1px) solid var(--eb-tabs-acc-border, #d1d5db);
+	border-radius: var(--eb-tabs-acc-radius, 4px);
+	box-shadow: none;
+	cursor: pointer;
+	text-align: left;
+	text-decoration: none;
+	appearance: none;
+	transition:
+		color var(--eb-tabs-duration, 280ms) ease,
+		background-color var(--eb-tabs-duration, 280ms) ease,
+		border-color var(--eb-tabs-duration, 280ms) ease;
+}
+
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-heading,
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-title,
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-subtitle {
+	color: var(--eb-tabs-acc-color, #111827) !important;
+	-webkit-text-fill-color: currentColor;
+	transition: color var(--eb-tabs-duration, 280ms) ease;
+}
+
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"]:focus {
+	color: var(--eb-tabs-acc-color, #111827) !important;
+	background: var(--eb-tabs-acc-bg, transparent);
+	border-color: var(--eb-tabs-acc-border, #d1d5db);
+	box-shadow: none;
+}
+
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"]:hover {
+	color: var(--eb-tabs-acc-hover-color, #111827) !important;
+	background: var(--eb-tabs-acc-hover-bg, rgba(0, 0, 0, 0.03));
+	border-color: var(--eb-tabs-acc-hover-border, #9ca3af);
+	box-shadow: none;
+}
+
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"]:hover .eb-tabs-acc-heading,
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"]:hover .eb-tabs-acc-title,
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"]:hover .eb-tabs-acc-subtitle {
+	color: var(--eb-tabs-acc-hover-color, #111827) !important;
+}
+
+.wp-block-elementary-tabs .eb-tabs-acc-heading {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.wp-block-elementary-tabs .eb-tabs-acc-title {
+	display: block;
+}
+
+.wp-block-elementary-tabs .eb-tabs-acc-subtitle {
+	display: block;
+	font-size: 0.84em;
+	font-weight: 400;
+	opacity: 0.8;
+}
+
+.wp-block-elementary-tabs button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 var(--eb-tabs-acc-icon-size, 24px);
+	width: var(--eb-tabs-acc-icon-size, 24px);
+	height: var(--eb-tabs-acc-icon-size, 24px);
+	color: var(--eb-tabs-acc-icon-color, currentColor) !important;
+	transition: color var(--eb-tabs-duration, 280ms) ease;
+}
+
+.eb-tabs--icon-pos-right .eb-tabs-acc-icon {
+	margin-left: auto;
+}
+
+.eb-tabs-acc-icon svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+	transition: transform var(--eb-tabs-duration, 280ms) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.eb-tabs-icon-line {
+	transform-origin: center;
+	transition:
+		transform var(--eb-tabs-duration, 280ms) cubic-bezier(0.4, 0, 0.2, 1),
+		opacity var(--eb-tabs-duration, 280ms) ease;
+}
+
+.wp-block-elementary-tabs .eb-tabs-item.is-acc-open > button.eb-tabs-acc-btn[type="button"],
+.wp-block-elementary-tabs .eb-tabs-item.is-acc-open > button.eb-tabs-acc-btn[type="button"]:hover,
+.wp-block-elementary-tabs .eb-tabs-item.is-acc-open > button.eb-tabs-acc-btn[type="button"]:focus {
+	color: var(--eb-tabs-acc-active-color, #111827) !important;
+	background: var(--eb-tabs-acc-active-bg, transparent);
+}
+
+.wp-block-elementary-tabs .eb-tabs-item.is-acc-open > button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-heading,
+.wp-block-elementary-tabs .eb-tabs-item.is-acc-open > button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-title,
+.wp-block-elementary-tabs .eb-tabs-item.is-acc-open > button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-subtitle {
+	color: var(--eb-tabs-acc-active-color, #111827) !important;
+}
+
+.wp-block-elementary-tabs .eb-tabs-item.is-acc-open > button.eb-tabs-acc-btn[type="button"] .eb-tabs-acc-icon {
+	color: var(--eb-tabs-acc-icon-active, currentColor) !important;
+}
+
+.eb-tabs--icon-plus-x .eb-tabs-item.is-acc-open > .eb-tabs-acc-btn .eb-tabs-acc-icon svg {
+	transform: rotate(45deg);
+}
+
+.eb-tabs--icon-plus-minus .eb-tabs-item.is-acc-open > .eb-tabs-acc-btn .eb-tabs-icon-line--v {
+	transform: scaleY(0);
+	opacity: 0;
+}
+
+.eb-tabs--icon-chevron .eb-tabs-item.is-acc-open > .eb-tabs-acc-btn .eb-tabs-acc-icon svg {
+	transform: rotate(180deg);
+}
+
+.eb-tabs-panel-content > :first-child {
+	margin-top: 0;
+}
+
+.eb-tabs-panel-content > :last-child {
+	margin-bottom: 0;
+}
+
+@keyframes ebTabsPanelFade {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Shared Breakpoint Layout Mixins
+   -------------------------------------------------------------------------- */
+@mixin eb-tabs-horizontal-mode {
+	.eb-tabs-shell {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.eb-tabs-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--eb-tabs-gap, 8px);
+		margin-bottom: var(--eb-tabs-nav-mb, 24px);
+	}
+
+	&.eb-tabs--align-center .eb-tabs-nav {
+		justify-content: center;
+	}
+
+	&.eb-tabs--align-right .eb-tabs-nav {
+		justify-content: flex-end;
+	}
+
+	&.eb-tabs--align-stretch .eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+		flex: 1 1 0%;
+	}
+
+	&.eb-tabs--has-nav-border .eb-tabs-nav {
+		border-bottom: 1px solid var(--eb-tabs-nav-border, #e5e7eb);
+		padding-bottom: var(--eb-tabs-gap, 8px);
+	}
+}
+
+@mixin eb-tabs-vertical-mode( $max-nav-w: none ) {
+	.eb-tabs-shell {
+		display: flex;
+		flex-direction: row;
+		align-items: flex-start;
+		gap: var(--eb-tabs-vgap, 28px);
+	}
+
+	&.eb-tabs--vpos-right .eb-tabs-shell {
+		flex-direction: row-reverse;
+	}
+
+	.eb-tabs-nav {
+		display: flex;
+		flex-direction: column;
+		flex: 0 0 var(--eb-tabs-vnav-width, 280px);
+		width: var(--eb-tabs-vnav-width, 280px);
+		max-width: $max-nav-w;
+		gap: var(--eb-tabs-gap, 8px);
+	}
+
+	.eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+		width: 100%;
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	&.eb-tabs--has-indicator .eb-tabs-nav > button.eb-tabs-btn[type="button"]::after {
+		top: 0;
+		bottom: 0;
+		left: 0;
+		right: auto;
+		width: var(--eb-tabs-indicator-h, 0px);
+		height: auto;
+	}
+
+	.eb-tabs-panels {
+		flex: 1 1 auto;
+		min-width: 0;
+		width: 100%;
+	}
+}
+
+@mixin eb-tabs-panel-visibility {
+	button.eb-tabs-acc-btn[type="button"] {
+		display: none;
+	}
+
+	.eb-tabs-item {
+		display: none;
+	}
+
+	.eb-tabs-item.is-tab-active {
+		display: block;
+	}
+
+	.eb-tabs-panel {
+		background: var(--eb-tabs-panel-bg, transparent);
+		border: var(--eb-tabs-panel-bw, 1px) solid var(--eb-tabs-panel-border, #e5e7eb);
+		border-radius: var(--eb-tabs-panel-radius, 8px);
+		animation: ebTabsPanelFade var(--eb-tabs-duration, 280ms) ease;
+	}
+}
+
+@mixin eb-tabs-accordion-mode {
+	.eb-tabs-nav {
+		display: none;
+	}
+
+	.eb-tabs-panels {
+		display: flex;
+		flex-direction: column;
+		gap: var(--eb-tabs-acc-gap, 12px);
+	}
+
+	.eb-tabs-item {
+		display: block;
+		border: var(--eb-tabs-acc-bw, 1px) solid var(--eb-tabs-acc-border, #d1d5db);
+		border-radius: var(--eb-tabs-acc-radius, 4px);
+		overflow: hidden;
+		transition: border-color var(--eb-tabs-duration, 280ms) ease;
+
+		&:hover {
+			border-color: var(--eb-tabs-acc-hover-border, #9ca3af);
+		}
+
+		&.is-acc-open {
+			border-color: var(--eb-tabs-acc-active-border, #111827);
+		}
+
+		> button.eb-tabs-acc-btn[type="button"] {
+			border: 0;
+			border-radius: 0;
+		}
+	}
+
+	.eb-tabs-panel {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
+		opacity: 0;
+		background: var(--eb-tabs-panel-bg, transparent);
+		transition:
+			grid-template-rows var(--eb-tabs-duration, 280ms) cubic-bezier(0.4, 0, 0.2, 1),
+			opacity var(--eb-tabs-duration, 280ms) ease,
+			visibility 0s linear var(--eb-tabs-duration, 280ms);
+	}
+
+	.eb-tabs-item.is-acc-open > .eb-tabs-panel {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		opacity: 1;
+		transition:
+			grid-template-rows var(--eb-tabs-duration, 280ms) cubic-bezier(0.4, 0, 0.2, 1),
+			opacity var(--eb-tabs-duration, 280ms) ease,
+			visibility 0s linear 0s;
+	}
+
+	.eb-tabs-panel-inner {
+		overflow: hidden;
+		min-height: 0;
+	}
+
+	&.eb-tabs--has-acc-divider .eb-tabs-item.is-acc-open .eb-tabs-panel-content {
+		border-top: 1px solid var(--eb-tabs-acc-border, #d1d5db);
+	}
+}
+
+/* ==========================================================================
+   Frontend Breakpoints (Isolated from .eb-editor-root)
+   ========================================================================== */
+.wp-block-elementary-tabs.eb-tabs:not(.eb-editor-root) {
+	@media (min-width: 1025px) {
+		.eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+			font-size: var(--eb-tabs-fs-desktop, 16px);
+		}
+		.eb-tabs-panel-content {
+			padding: var(--eb-tabs-panel-pad-desktop, 28px);
+		}
+
+		&.eb-tabs--d-horizontal {
+			@include eb-tabs-horizontal-mode;
+			@include eb-tabs-panel-visibility;
+		}
+		&.eb-tabs--d-vertical {
+			@include eb-tabs-vertical-mode( none );
+			@include eb-tabs-panel-visibility;
+		}
+		&.eb-tabs--d-accordion {
+			@include eb-tabs-accordion-mode;
+		}
+	}
+
+	@media (min-width: 768px) and (max-width: 1024px) {
+		.eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+			font-size: var(--eb-tabs-fs-tablet, 15px);
+		}
+		.eb-tabs-panel-content {
+			padding: var(--eb-tabs-panel-pad-tablet, 24px);
+		}
+
+		&.eb-tabs--t-horizontal {
+			@include eb-tabs-horizontal-mode;
+			@include eb-tabs-panel-visibility;
+		}
+		&.eb-tabs--t-vertical {
+			@include eb-tabs-vertical-mode( 42% );
+			@include eb-tabs-panel-visibility;
+		}
+		&.eb-tabs--t-accordion {
+			@include eb-tabs-accordion-mode;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.eb-tabs-nav > button.eb-tabs-btn[type="button"] {
+			font-size: var(--eb-tabs-fs-tablet, 15px);
+		}
+		.eb-tabs-panel-content {
+			padding: var(--eb-tabs-panel-pad-mobile, 18px);
+		}
+
+		&.eb-tabs--m-horizontal {
+			.eb-tabs-shell {
+				display: flex;
+				flex-direction: column;
+			}
+			.eb-tabs-nav {
+				display: flex;
+				flex-wrap: nowrap;
+				overflow-x: auto;
+				-webkit-overflow-scrolling: touch;
+				gap: var(--eb-tabs-gap, 8px);
+				margin-bottom: var(--eb-tabs-nav-mb, 20px);
+				scrollbar-width: thin;
+
+				> button.eb-tabs-btn[type="button"] {
+					flex: 0 0 auto;
+				}
+			}
+			&.eb-tabs--has-nav-border .eb-tabs-nav {
+				border-bottom: 1px solid var(--eb-tabs-nav-border, #e5e7eb);
+				padding-bottom: var(--eb-tabs-gap, 8px);
+			}
+			@include eb-tabs-panel-visibility;
+		}
+
+		&.eb-tabs--m-vertical {
+			.eb-tabs-shell {
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+			.eb-tabs-nav {
+				display: flex;
+				flex-direction: column;
+				width: 100%;
+				gap: var(--eb-tabs-gap, 8px);
+
+				> button.eb-tabs-btn[type="button"] {
+					width: 100%;
+					align-items: flex-start;
+					text-align: left;
+				}
+			}
+			@include eb-tabs-panel-visibility;
+		}
+
+		&.eb-tabs--m-accordion {
+			@include eb-tabs-accordion-mode;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.eb-tabs *,
+	.eb-tabs *::before,
+	.eb-tabs *::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

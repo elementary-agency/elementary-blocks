@@ -1,0 +1,75 @@
+@use '../../shared/width' as *;
+
+.wp-block-elementary-dynamic-image.eb-dynimg {
+	@include eb-responsive-width-vars;
+
+	margin: 0;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	overflow: hidden;
+	box-sizing: border-box;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+}
+
+@include eb-outer-box-width( '.wp-block-elementary-dynamic-image.eb-dynimg' );
+@include eb-container-overflow-guard( '.wp-block-elementary-dynamic-image.eb-dynimg' );
+
+.wp-block-elementary-dynamic-image .eb-dynimg__img {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-width: 100%;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--has-ratio {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	.eb-dynimg__img {
+		width: 100%;
+		height: 100%;
+	}
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--ratio-1-1 {
+	aspect-ratio: 1 / 1;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--ratio-4-5 {
+	aspect-ratio: 4 / 5;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--ratio-3-4 {
+	aspect-ratio: 3 / 4;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--ratio-2-3 {
+	aspect-ratio: 2 / 3;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--ratio-4-3 {
+	aspect-ratio: 4 / 3;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--ratio-3-2 {
+	aspect-ratio: 3 / 2;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--ratio-16-9 {
+	aspect-ratio: 16 / 9;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--fit-cover .eb-dynimg__img {
+	object-fit: cover;
+}
+
+.wp-block-elementary-dynamic-image.eb-dynimg--fit-contain .eb-dynimg__img {
+	object-fit: contain;
+}
