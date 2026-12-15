@@ -69,20 +69,37 @@
 }
 
 // Prevents Swiper & Grid width overflow inside Flex, Stack, Grid, and Spectra containers.
-@mixin eb-container-overflow-guard( $block-selector ) {
-	:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container)
-		> #{ $block-selector }.alignfull {
-		width: auto;
-		max-width: none;
-	}
+@mixin eb-container-overflow-guard( $block-selector, $scales-outer-box: false ) {
+	@if $scales-outer-box {
+		:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container)
+			> #{ $block-selector }.alignfull:not(.eb-has-custom-width) {
+			width: auto;
+			max-width: none;
+		}
 
-	:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
-		> #{ $block-selector },
-	:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
-		> #{ $block-selector }.alignfull {
-		width: 100%;
-		max-width: 100%;
-		min-width: 0;
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
+			> #{ $block-selector }:not(.eb-has-custom-width),
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
+			> #{ $block-selector }.alignfull:not(.eb-has-custom-width) {
+			width: 100%;
+			max-width: 100%;
+			min-width: 0;
+		}
+	} @else {
+		:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container)
+			> #{ $block-selector }.alignfull {
+			width: auto;
+			max-width: none;
+		}
+
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
+			> #{ $block-selector },
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
+			> #{ $block-selector }.alignfull {
+			width: 100%;
+			max-width: 100%;
+			min-width: 0;
+		}
 	}
 
 	.is-layout-flex:not(.is-vertical) > #{ $block-selector }:not(.eb-has-custom-width),

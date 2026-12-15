@@ -17,7 +17,7 @@
 }
 
 @include eb-outer-box-width( '.wp-block-elementary-form.eb-form' );
-@include eb-container-overflow-guard( '.wp-block-elementary-form.eb-form' );
+@include eb-container-overflow-guard( '.wp-block-elementary-form.eb-form', true );
 
 .wp-block-elementary-form.eb-form.eb-form--has-box-shadow {
 	box-shadow: var(--eb-form-box-shadow) !important;

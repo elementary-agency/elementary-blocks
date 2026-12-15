@@ -18,7 +18,7 @@
 }
 
 @include eb-outer-box-width( '.wp-block-elementary-dynamic-image.eb-dynimg' );
-@include eb-container-overflow-guard( '.wp-block-elementary-dynamic-image.eb-dynimg' );
+@include eb-container-overflow-guard( '.wp-block-elementary-dynamic-image.eb-dynimg', true );
 
 .wp-block-elementary-dynamic-image .eb-dynimg__img {
 	display: block;
