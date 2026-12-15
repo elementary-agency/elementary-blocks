@@ -5,7 +5,6 @@
  * Description:       Lightweight, FSE-native Gutenberg block suite featuring Gallery, Info Box, Tabs, Form Styler, and Dynamic Image with unified responsive controls.
  * Version:           1.0.0
  * Requires at least: 6.5
- * Tested up to:      7.2
  * Requires PHP:      7.4
  * Author:            Elementary Agency
  * Author URI:        https://elementary.com.tr
