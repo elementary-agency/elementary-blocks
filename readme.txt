@@ -37,8 +37,15 @@ Elementary Blocks is an independent plugin and is not affiliated with or endorse
 
 = Source Code & Development =
 
-Full uncompiled ESNext/JSX and SCSS source files (`src/`), PHP includes (`includes/`), and `@wordpress/scripts` build configuration are publicly available on GitHub:
+Full uncompiled ESNext/JSX and SCSS source files (`src/`), PHP includes (`includes/`), and `@wordpress/scripts` build configuration (`package.json` and `webpack.config.js`) are publicly available on GitHub:
 https://github.com/elementary-agency/elementary-blocks
+
+To build the production assets from source:
+
+1. Clone the repository and run `npm install` to install dependencies.
+2. Run `npm start` for local development in watch mode.
+3. Run `npm run build` to compile production JavaScript, CSS, and asset manifest files into the `build/` directory.
+4. Run `npm run package` to build and generate a clean, installable `elementary-blocks.zip` distribution archive.
 
 == Installation ==
 

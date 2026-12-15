@@ -18,7 +18,7 @@
 		"build": "wp-scripts build --webpack-copy-php",
 		"lint:js": "wp-scripts lint-js",
 		"lint:css": "wp-scripts lint-style",
-		"package": "npm run build && rm -rf dist elementary-blocks.zip && mkdir -p dist/elementary-blocks && cp elementary-blocks.php readme.txt LICENSE dist/elementary-blocks/ && cp -R includes build dist/elementary-blocks/ && (cd dist && zip -rq ../elementary-blocks.zip elementary-blocks -x '*.DS_Store') && rm -rf dist"
+		"package": "npm run build && rm -rf dist elementary-blocks.zip && mkdir -p dist/elementary-blocks && cp elementary-blocks.php uninstall.php readme.txt LICENSE dist/elementary-blocks/ && cp -R includes build dist/elementary-blocks/ && (cd dist && zip -rq ../elementary-blocks.zip elementary-blocks -x '*.DS_Store') && rm -rf dist"
 	},
 	"dependencies": {
 		"swiper": "^11.2.0"
