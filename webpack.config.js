@@ -26,7 +26,71 @@ Object.entries( CANDIDATE_ENTRIES ).forEach( ( [ outputName, relPath ] ) => {
 	}
 } );
 
+const swiperPkgPath = path.resolve(
+	process.cwd(),
+	'node_modules/swiper/package.json'
+);
+const swiperVersion = fs.existsSync( swiperPkgPath )
+	? JSON.parse( fs.readFileSync( swiperPkgPath, 'utf8' ) ).version
+	: '';
+
+class PreserveSwiperBannerPlugin {
+	apply( compiler ) {
+		if ( ! swiperVersion ) {
+			return;
+		}
+
+		const { Compilation, sources } = compiler.webpack;
+		const banner = [
+			'/**',
+			` * Swiper ${ swiperVersion }`,
+			' * Most modern mobile touch slider and framework with hardware accelerated transitions',
+			' * https://swiperjs.com',
+			' *',
+			' * Copyright 2014-2026 Vladimir Kharlampidi',
+			' *',
+			' * Released under the MIT License',
+			' */',
+			'',
+		].join( '\n' );
+
+		compiler.hooks.thisCompilation.tap(
+			'PreserveSwiperBannerPlugin',
+			( compilation ) => {
+				compilation.hooks.processAssets.tap(
+					{
+						name: 'PreserveSwiperBannerPlugin',
+						stage: Compilation.PROCESS_ASSETS_STAGE_SUMMARIZE,
+					},
+					( assets ) => {
+						[
+							'shared/swiper.js',
+							'shared/swiper.css',
+							'shared/swiper-rtl.css',
+						].forEach( ( assetName ) => {
+							if ( assets[ assetName ] ) {
+								compilation.updateAsset(
+									assetName,
+									( oldSource ) =>
+										new sources.ConcatSource(
+											banner,
+											oldSource
+										)
+								);
+							}
+						} );
+					}
+				);
+			}
+		);
+	}
+}
+
 module.exports = {
 	...defaultConfig,
 	entry: activeEntries,
+	plugins: [
+		...( defaultConfig.plugins || [] ),
+		new PreserveSwiperBannerPlugin(),
+	],
 };
