@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/dynamic-image",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"title": "Elementary Dynamic Image",
 	"category": "elementary",
 	"description": "Display high-resolution dynamic images from custom post meta fields in Full Site Editing templates and Query Loops.",
@@ -15,7 +15,10 @@
 		"elementary"
 	],
 	"textdomain": "elementary-blocks",
-	"usesContext": [ "postId", "postType" ],
+	"usesContext": [
+		"postId",
+		"postType"
+	],
 	"attributes": {
 		"widthDesktop": {
 			"type": "number",
@@ -47,13 +50,16 @@
 		},
 		"loadingMode": {
 			"type": "string",
-			"default": "lazy"
+			"default": "auto"
 		}
 	},
 	"supports": {
 		"html": false,
 		"anchor": true,
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"margin": true,
 			"padding": true

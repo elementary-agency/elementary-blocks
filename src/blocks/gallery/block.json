@@ -2,10 +2,10 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/gallery",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"title": "Elementary Gallery",
 	"category": "elementary",
-	"description": "Responsive image carousel, mosaic/grid gallery, dynamic From Page sourcing, and zero-dependency lightbox for Full Site Editing.",
+	"description": "Hybrid per-device Mosaic/Grid gallery and Swiper carousel with dynamic From Page sourcing, smart LCP priority, and zero-dependency lightbox.",
 	"keywords": [
 		"gallery",
 		"carousel",
@@ -17,7 +17,10 @@
 	],
 	"textdomain": "elementary-blocks",
 	"supports": {
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"padding": true,
 			"margin": true
@@ -43,7 +46,15 @@
 			"type": "number",
 			"default": 100
 		},
-		"displayMode": {
+		"modeDesktop": {
+			"type": "string",
+			"default": "gallery"
+		},
+		"modeTablet": {
+			"type": "string",
+			"default": "gallery"
+		},
+		"modeMobile": {
 			"type": "string",
 			"default": "carousel"
 		},
@@ -77,6 +88,10 @@
 		"imageSize": {
 			"type": "string",
 			"default": "large"
+		},
+		"loadingMode": {
+			"type": "string",
+			"default": "auto"
 		},
 		"aspectRatio": {
 			"type": "string",

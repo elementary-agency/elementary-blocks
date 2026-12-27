@@ -226,4 +226,56 @@ export const BLOCK_ICONS = {
 			/>
 		</svg>
 	),
+	languageSwitcher: (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+			aria-hidden="true"
+		>
+			<circle
+				cx="12"
+				cy="12"
+				r="8.75"
+				stroke="currentColor"
+				strokeWidth="1.6"
+			/>
+			<path
+				d="M3.6 12H20.4"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+			/>
+			<path
+				d="M12 3.25C14.35 5.65 15.65 8.75 15.65 12C15.65 15.25 14.35 18.35 12 20.75C9.65 18.35 8.35 15.25 8.35 12C8.35 8.75 9.65 5.65 12 3.25Z"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinejoin="round"
+			/>
+		</svg>
+	),
+	globe: (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<circle
+				cx="12"
+				cy="12"
+				r="9"
+				stroke="currentColor"
+				strokeWidth="1.75"
+			/>
+			<path
+				d="M3.6 12H20.4M12 3C14.35 5.4 15.7 8.6 15.7 12C15.7 15.4 14.35 18.6 12 21C9.65 18.6 8.3 15.4 8.3 12C8.3 8.6 9.65 5.4 12 3Z"
+				stroke="currentColor"
+				strokeWidth="1.75"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+		</svg>
+	),
 };

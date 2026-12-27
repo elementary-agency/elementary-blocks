@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared server-side sanitization, validation, and responsive width helpers.
+ * Shared server-side sanitization, validation, image LCP priority, and responsive width helpers.
  *
  * @package ElementaryBlocks
  */
@@ -16,6 +16,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function elementary_blocks_is_cf7_active(): bool {
 	return class_exists( 'WPCF7_ContactForm' ) || shortcode_exists( 'contact-form-7' );
+}
+
+/**
+ * Checks whether Polylang (Free or Pro) is installed and active.
+ *
+ * @return bool
+ */
+function elementary_blocks_is_polylang_active(): bool {
+	return function_exists( 'pll_the_languages' ) || function_exists( 'PLL' ) || defined( 'POLYLANG_VERSION' );
 }
 
 /**
@@ -159,6 +168,25 @@ function elementary_blocks_sanitize_css_color( $color, string $fallback = '' ): 
 	}
 
 	return $fallback;
+}
+
+/**
+ * Resolves a WordPress preset color slug or custom color string from block context
+ * into a strictly validated CSS color or preset custom property.
+ *
+ * @param mixed $preset_slug  Preset color slug (e.g. 'contrast', 'base').
+ * @param mixed $custom_color Raw custom color value (hex/rgb/hsl).
+ * @return string
+ */
+function elementary_blocks_resolve_context_color( $preset_slug, $custom_color ): string {
+	if ( is_string( $preset_slug ) && '' !== trim( $preset_slug ) ) {
+		$clean_slug = sanitize_key( trim( $preset_slug ) );
+		if ( '' !== $clean_slug ) {
+			return 'var(--wp--preset--color--' . $clean_slug . ')';
+		}
+	}
+
+	return elementary_blocks_sanitize_css_color( $custom_color, '' );
 }
 
 /**
@@ -335,5 +363,96 @@ function elementary_blocks_build_width_context( array $attributes, int $min = 10
 		'has_custom' => $has_custom,
 		'class'      => $has_custom ? 'eb-has-custom-width' : '',
 		'vars'       => $vars,
+	);
+}
+
+/**
+ * Builds responsive width context supporting 'auto' shrink-wrap (Header/Nav) alongside 'full' and 'custom' D/T/M %.
+ *
+ * @param array<string, mixed> $attributes Block attributes.
+ * @param int                  $min        Minimum percentage allowed.
+ * @return array{mode: string, has_custom: bool, class: string, vars: array<string, string>}
+ */
+function elementary_blocks_build_auto_width_context( array $attributes, int $min = 10 ): array {
+	$mode = elementary_blocks_sanitize_enum(
+		$attributes['widthMode'] ?? 'auto',
+		array( 'auto', 'full', 'custom' ),
+		'auto'
+	);
+
+	if ( 'auto' === $mode ) {
+		return array(
+			'mode'       => 'auto',
+			'has_custom' => false,
+			'class'      => 'eb-width-auto',
+			'vars'       => array(),
+		);
+	}
+
+	if ( 'full' === $mode ) {
+		return array(
+			'mode'       => 'full',
+			'has_custom' => false,
+			'class'      => 'eb-width-full',
+			'vars'       => array(),
+		);
+	}
+
+	$w_desktop = elementary_blocks_clamp_int( $attributes['widthDesktop'] ?? 100, 100, $min, 100 );
+	$w_tablet  = elementary_blocks_clamp_int( $attributes['widthTablet'] ?? 100, 100, $min, 100 );
+	$w_mobile  = elementary_blocks_clamp_int( $attributes['widthMobile'] ?? 100, 100, $min, 100 );
+
+	return array(
+		'mode'       => 'custom',
+		'has_custom' => true,
+		'class'      => 'eb-has-custom-width',
+		'vars'       => array(
+			'--eb-width-d' => $w_desktop . '%',
+			'--eb-width-t' => $w_tablet . '%',
+			'--eb-width-m' => $w_mobile . '%',
+		),
+	);
+}
+
+/**
+ * Resolves smart image loading, fetchpriority, and decoding attributes
+ * with Above-the-Fold Visible Slice protection to prevent LCP lazy-load penalties and bandwidth contention.
+ *
+ * @param mixed $raw_mode      Loading mode ('auto', 'lazy', 'eager').
+ * @param int   $item_index    Zero-based image index within the block.
+ * @param int   $visible_slice Number of items visible in the initial viewport slice (clamped 1..4).
+ * @return array<string, string>
+ */
+function elementary_blocks_resolve_image_loading_attrs( $raw_mode, int $item_index = 0, int $visible_slice = 1 ): array {
+	$mode  = elementary_blocks_sanitize_enum( $raw_mode, array( 'auto', 'lazy', 'eager' ), 'auto' );
+	$index = max( 0, $item_index );
+	$slice = max( 1, min( 4, $visible_slice ) );
+
+	if ( 'lazy' === $mode || $index >= $slice ) {
+		return array(
+			'loading'  => 'lazy',
+			'decoding' => 'async',
+		);
+	}
+
+	if ( 'eager' === $mode ) {
+		if ( 0 === $index ) {
+			return array(
+				'loading'       => 'eager',
+				'fetchpriority' => 'high',
+				'decoding'      => 'auto',
+			);
+		}
+
+		return array(
+			'loading'  => 'eager',
+			'decoding' => 'async',
+		);
+	}
+
+	// 'auto' within the initial visible slice: omit 'loading' so WordPress core's
+	// native LCP optimization engine assigns fetchpriority="high" or lazy-loading based on page position.
+	return array(
+		'decoding' => 'async',
 	);
 }

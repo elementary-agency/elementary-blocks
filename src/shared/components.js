@@ -1,12 +1,16 @@
 import { __, sprintf } from '@wordpress/i18n';
+import { useState, useMemo } from '@wordpress/element';
 import {
+	SelectControl,
 	RangeControl,
+	TextControl,
 	Button,
 	Dropdown,
 	ColorPalette,
 	ColorIndicator,
 } from '@wordpress/components';
 import { isTransparentColor } from './editor-utils';
+import { BUNDLED_FLAGS, getLocalFlagUrl } from './flags-data';
 
 export function ResponsiveLabel( { label, activeDevice, onSelectDevice } ) {
 	const devices = [
@@ -72,12 +76,95 @@ export function ContainerWidthControl( {
 	activeDevice,
 	onSelectDevice,
 	min = 10,
+	allowAutoMode = false,
 } ) {
 	const attrKey = `width${ activeDevice }`;
 	const currentVal = attributes[ attrKey ] ?? 100;
 	const wD = attributes.widthDesktop ?? 100;
 	const wT = attributes.widthTablet ?? 100;
 	const wM = attributes.widthMobile ?? 100;
+
+	if ( allowAutoMode ) {
+		const widthMode = attributes.widthMode || 'auto';
+
+		return (
+			<div className="eb-width-control">
+				<SelectControl
+					label={ __(
+						'Container Width Mode',
+						'elementary-blocks'
+					) }
+					value={ widthMode }
+					options={ [
+						{
+							label: __(
+								'Auto Fit (Recommended for Header & Nav)',
+								'elementary-blocks'
+							),
+							value: 'auto',
+						},
+						{
+							label: __(
+								'Full Width (100%)',
+								'elementary-blocks'
+							),
+							value: 'full',
+						},
+						{
+							label: __(
+								'Custom Responsive Width (%)',
+								'elementary-blocks'
+							),
+							value: 'custom',
+						},
+					] }
+					onChange={ ( value ) =>
+						setAttributes( { widthMode: value } )
+					}
+					__nextHasNoMarginBottom={ true }
+					__next40pxDefaultSize={ true }
+				/>
+
+				{ widthMode === 'custom' && (
+					<div style={ { marginTop: '12px' } }>
+						<RangeControl
+							label={
+								<ResponsiveLabel
+									label={ __(
+										'Container Width (%)',
+										'elementary-blocks'
+									) }
+									activeDevice={ activeDevice }
+									onSelectDevice={ onSelectDevice }
+								/>
+							}
+							value={ currentVal }
+							onChange={ ( val ) =>
+								setAttributes( { [ attrKey ]: val ?? 100 } )
+							}
+							min={ min }
+							max={ 100 }
+							step={ 1 }
+							allowReset={ true }
+							resetFallbackValue={ 100 }
+							help={ sprintf(
+								/* translators: 1: Desktop width %, 2: Tablet width %, 3: Mobile width %. */
+								__(
+									'Centered container width — D: %1$d%% · T: %2$d%% · M: %3$d%%',
+									'elementary-blocks'
+								),
+								wD,
+								wT,
+								wM
+							) }
+							__nextHasNoMarginBottom={ true }
+							__next40pxDefaultSize={ true }
+						/>
+					</div>
+				) }
+			</div>
+		);
+	}
 
 	return (
 		<RangeControl
@@ -148,8 +235,14 @@ export function ThemeColorControl( {
 	enableAlpha = true,
 	onChange,
 } ) {
-	const transparentActive = isTransparentColor( value );
-	const displayValue = transparentActive
+	const isUnset =
+		value === undefined || value === null || String( value ).trim() === '';
+	const transparentActive = ! isUnset && isTransparentColor( value );
+	const displayValue = isUnset
+		? defaultValue === ''
+			? __( 'Inherit', 'elementary-blocks' )
+			: __( 'Transparent', 'elementary-blocks' )
+		: transparentActive
 		? __( 'Transparent', 'elementary-blocks' )
 		: value;
 
@@ -162,7 +255,9 @@ export function ThemeColorControl( {
 					<button
 						type="button"
 						className={ `eb-color-row__trigger${
-							transparentActive ? ' is-transparent' : ''
+							isUnset || transparentActive
+								? ' is-transparent'
+								: ''
 						}` }
 						onClick={ onToggle }
 						aria-expanded={ isOpen }
@@ -174,7 +269,9 @@ export function ThemeColorControl( {
 					>
 						<ColorIndicator
 							colorValue={
-								transparentActive ? 'transparent' : value
+								isUnset || transparentActive
+									? 'transparent'
+									: value
 							}
 						/>
 						<span className="eb-color-row__value">
@@ -203,15 +300,17 @@ export function ThemeColorControl( {
 									size="small"
 									onClick={ () => onChange( defaultValue ) }
 								>
-									{ __( 'Reset', 'elementary-blocks' ) }
+									{ defaultValue === ''
+										? __( 'Inherit', 'elementary-blocks' )
+										: __( 'Reset', 'elementary-blocks' ) }
 								</Button>
 							</div>
 						</div>
 						<ColorPalette
 							colors={ palettes }
-							value={ value }
+							value={ isUnset ? undefined : value }
 							onChange={ ( nextColor ) =>
-								onChange( nextColor || defaultValue )
+								onChange( nextColor ?? defaultValue )
 							}
 							enableAlpha={ enableAlpha }
 							clearable={ false }
@@ -220,5 +319,116 @@ export function ThemeColorControl( {
 				) }
 			/>
 		</div>
+	);
+}
+
+export function FlagPickerControl( { value, flagsBaseUrl, onChange } ) {
+	const [ search, setSearch ] = useState( '' );
+
+	const filteredFlags = useMemo( () => {
+		const term = search.trim().toLowerCase();
+		if ( ! term ) {
+			return BUNDLED_FLAGS;
+		}
+		return BUNDLED_FLAGS.filter(
+			( f ) =>
+				f.code.includes( term ) ||
+				f.name.toLowerCase().includes( term )
+		);
+	}, [ search ] );
+
+	const selectedMeta = BUNDLED_FLAGS.find( ( f ) => f.code === value );
+	const currentSvg = getLocalFlagUrl( value, 'rounded', flagsBaseUrl );
+
+	return (
+		<Dropdown
+			popoverProps={ { placement: 'left-start' } }
+			renderToggle={ ( { isOpen, onToggle } ) => (
+				<button
+					type="button"
+					className="eb-flag-picker-trigger"
+					onClick={ onToggle }
+					aria-expanded={ isOpen }
+				>
+					{ currentSvg ? (
+						<img
+							src={ currentSvg }
+							alt=""
+							className="eb-flag-picker-trigger__img"
+						/>
+					) : (
+						<span className="eb-flag-picker-trigger__none">—</span>
+					) }
+					<span className="eb-flag-picker-trigger__text">
+						{ selectedMeta
+							? `${
+									selectedMeta.name
+							  } (${ selectedMeta.code.toUpperCase() })`
+							: __( 'No Flag', 'elementary-blocks' ) }
+					</span>
+				</button>
+			) }
+			renderContent={ ( { onClose } ) => (
+				<div className="eb-flag-popover">
+					<TextControl
+						placeholder={ __(
+							'Search country or code (tr, us, gb…)',
+							'elementary-blocks'
+						) }
+						value={ search }
+						onChange={ setSearch }
+						__nextHasNoMarginBottom={ true }
+						__next40pxDefaultSize={ true }
+					/>
+					<div className="eb-flag-popover__grid">
+						<button
+							type="button"
+							className={ `eb-flag-option${
+								! value ? ' is-selected' : ''
+							}` }
+							onClick={ () => {
+								onChange( '' );
+								onClose();
+							} }
+						>
+							<span className="eb-flag-option__code">NONE</span>
+						</button>
+						{ filteredFlags.map( ( flag ) => {
+							const url = getLocalFlagUrl(
+								flag.code,
+								'rounded',
+								flagsBaseUrl
+							);
+							const isSelected = value === flag.code;
+							return (
+								<button
+									key={ flag.code }
+									type="button"
+									className={ `eb-flag-option${
+										isSelected ? ' is-selected' : ''
+									}` }
+									title={ flag.name }
+									onClick={ () => {
+										onChange( flag.code );
+										onClose();
+									} }
+								>
+									{ url && (
+										<img
+											src={ url }
+											alt=""
+											className="eb-flag-option__img"
+										/>
+									) }
+									<span className="eb-flag-option__code">
+										{ flag.code.toUpperCase() }
+									</span>
+								</button>
+							);
+						} ) }
+					</div>
+				</div>
+			) }
+		/>
 	);
 }

@@ -68,6 +68,52 @@
 	}
 }
 
+// Auto Fit / Full / Custom D-T-M width mode for inline Header & Navigation blocks (Language Switcher).
+@mixin eb-auto-width-box( $block-selector ) {
+	#{ $block-selector } {
+		box-sizing: border-box;
+		min-width: 0;
+
+		&.eb-width-auto {
+			width: auto;
+			max-width: 100%;
+			flex-shrink: 0;
+		}
+
+		&.eb-width-full {
+			width: 100%;
+			max-width: 100%;
+		}
+
+		&.eb-has-custom-width {
+			margin-inline: auto;
+			max-width: 100%;
+
+			&:not(.eb-editor-root) {
+				@media (min-width: 1025px) {
+					width: var(--eb-width-d, 100%);
+				}
+				@media (min-width: 768px) and (max-width: 1024px) {
+					width: var(--eb-width-t, 100%);
+				}
+				@media (max-width: 767px) {
+					width: var(--eb-width-m, 100%);
+				}
+			}
+
+			&.eb-editor-root[data-eb-device="desktop"] {
+				width: var(--eb-width-d, 100%);
+			}
+			&.eb-editor-root[data-eb-device="tablet"] {
+				width: var(--eb-width-t, 100%);
+			}
+			&.eb-editor-root[data-eb-device="mobile"] {
+				width: var(--eb-width-m, 100%);
+			}
+		}
+	}
+}
+
 // Prevents Swiper & Grid width overflow inside Flex, Stack, Grid, and Spectra containers.
 @mixin eb-container-overflow-guard( $block-selector, $scales-outer-box: false ) {
 	@if $scales-outer-box {

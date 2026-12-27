@@ -1,6 +1,7 @@
 /**
- * Elementary Blocks — Conditional Gallery Carousel Frontend Controller.
- * Consumes `window.ElementaryBlocksSwiper` and syncs with `shared/lightbox.js`.
+ * Elementary Blocks — Conditional & Hybrid Responsive Gallery Carousel Controller.
+ * Mounts Swiper strictly on breakpoints set to 'carousel', destroys cleanly on 'gallery'
+ * (Mosaic / Fixed Grid) breakpoints, promotes shuffled initial slides for LCP, and syncs with Lightbox.
  */
 ( function () {
 	'use strict';
@@ -23,8 +24,7 @@
 		}
 	}
 
-	function shuffleSlidesOnInit( viewportEl ) {
-		const wrapperEl = viewportEl.querySelector( '.swiper-wrapper' );
+	function shuffleSlidesOnInit( wrapperEl, visibleCount ) {
 		if ( ! wrapperEl ) {
 			return;
 		}
@@ -46,14 +46,26 @@
 			}
 		}
 
+		const sliceLimit = Math.max(
+			1,
+			Math.min( 4, Number( visibleCount ) || 1 )
+		);
 		const fragment = document.createDocumentFragment();
-		slides.forEach( ( slideNode ) => {
+
+		slides.forEach( ( slideNode, idx ) => {
+			if ( idx < sliceLimit ) {
+				const imgEl = slideNode.querySelector( 'img[loading="lazy"]' );
+				if ( imgEl ) {
+					imgEl.removeAttribute( 'loading' );
+				}
+			}
 			fragment.appendChild( slideNode );
 		} );
+
 		wrapperEl.appendChild( fragment );
 	}
 
-	function initCarouselInstance( rootEl ) {
+	function initGalleryInstance( rootEl ) {
 		if ( rootEl.dataset.ebGalleryReady === 'true' ) {
 			return;
 		}
@@ -75,30 +87,36 @@
 			return;
 		}
 
-		const stageEl = rootEl.querySelector( '.eb-gallery-carousel-stage' );
-		const viewportEl = rootEl.querySelector(
-			'.eb-gallery-carousel-viewport'
-		);
+		const stageEl = rootEl.querySelector( '.eb-gallery-stage' );
+		const viewportEl = rootEl.querySelector( '.eb-gallery-viewport' );
+		const wrapperEl = viewportEl
+			? viewportEl.querySelector( '.eb-gallery-track' )
+			: null;
 		const prevEl = rootEl.querySelector( '.eb-gallery-arrow--prev' );
 		const nextEl = rootEl.querySelector( '.eb-gallery-arrow--next' );
 		const paginationEl = rootEl.querySelector( '.eb-gallery-pagination' );
 
-		if ( ! viewportEl ) {
+		if ( ! viewportEl || ! wrapperEl ) {
 			return;
 		}
 
 		rootEl.dataset.ebGalleryReady = 'true';
 
-		if ( config.shuffleOnInit === true ) {
-			shuffleSlidesOnInit( viewportEl );
+		const initialBp = getActiveBreakpoint();
+		const initialProfile = config[ initialBp ] || config.desktop;
+
+		// Shuffle DOM only when opening directly on a Carousel breakpoint to prevent static Mosaic CLS.
+		if (
+			config.shuffleOnInit === true &&
+			initialProfile &&
+			initialProfile.mode === 'carousel'
+		) {
+			shuffleSlidesOnInit( wrapperEl, initialProfile.slidesPerView );
 		}
 
-		const wrapperEl = viewportEl.querySelector( '.swiper-wrapper' );
-		const canonicalSlides = wrapperEl
-			? Array.from( wrapperEl.children ).filter( ( node ) =>
-					node.classList.contains( 'swiper-slide' )
-			  )
-			: [];
+		const canonicalSlides = Array.from( wrapperEl.children ).filter(
+			( node ) => node.classList.contains( 'swiper-slide' )
+		);
 
 		canonicalSlides.forEach( ( slideNode, index ) => {
 			slideNode.dataset.ebOrder = String( index );
@@ -111,24 +129,43 @@
 		let currentBreakpoint = null;
 		let isLightboxOpen = false;
 
-		const mountForBreakpoint = ( breakpointKey ) => {
-			const profile = config[ breakpointKey ] || config.desktop;
-			if ( ! profile ) {
-				return;
-			}
-
+		const destroyCarousel = () => {
 			if ( swiperInstance ) {
 				swiperInstance.destroy( true, true );
 				swiperInstance = null;
 
-				if ( wrapperEl && canonicalSlides.length > 1 ) {
+				if ( canonicalSlides.length > 1 ) {
 					const fragment = document.createDocumentFragment();
 					canonicalSlides.forEach( ( slideNode ) => {
+						slideNode.removeAttribute( 'style' );
 						fragment.appendChild( slideNode );
 					} );
+					wrapperEl.removeAttribute( 'style' );
 					wrapperEl.appendChild( fragment );
 				}
 			}
+
+			rootEl.classList.remove( 'eb-gallery--swiper-mounted' );
+			rootEl.removeAttribute( 'aria-roledescription' );
+
+			if ( prevEl && nextEl ) {
+				prevEl.hidden = true;
+				nextEl.hidden = true;
+			}
+			if ( paginationEl ) {
+				paginationEl.hidden = true;
+				paginationEl.innerHTML = '';
+			}
+		};
+
+		const mountForBreakpoint = ( breakpointKey ) => {
+			const profile = config[ breakpointKey ] || config.desktop;
+			if ( ! profile || profile.mode !== 'carousel' ) {
+				destroyCarousel();
+				return;
+			}
+
+			destroyCarousel();
 
 			const spv = Math.max( 1, Number( profile.slidesPerView ) || 1 );
 			const rawSpg = Math.max( 1, Number( profile.slidesPerGroup ) || 1 );
@@ -162,6 +199,8 @@
 					paginationEl.innerHTML = '';
 				}
 			}
+
+			rootEl.setAttribute( 'aria-roledescription', 'carousel' );
 
 			swiperInstance = new Swiper( viewportEl, {
 				modules: [ Navigation, Pagination, Autoplay, Keyboard ],
@@ -203,6 +242,8 @@
 					  }
 					: false,
 			} );
+
+			rootEl.classList.add( 'eb-gallery--swiper-mounted' );
 
 			if ( isLightboxOpen && swiperInstance?.autoplay ) {
 				swiperInstance.autoplay.stop();
@@ -271,16 +312,16 @@
 		);
 	}
 
-	function initAllCarousels() {
+	function initAllGalleries() {
 		const blocks = document.querySelectorAll(
 			'.eb-gallery[data-eb-gallery-config]'
 		);
-		blocks.forEach( initCarouselInstance );
+		blocks.forEach( initGalleryInstance );
 	}
 
 	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', initAllCarousels );
+		document.addEventListener( 'DOMContentLoaded', initAllGalleries );
 	} else {
-		initAllCarousels();
+		initAllGalleries();
 	}
 } )();

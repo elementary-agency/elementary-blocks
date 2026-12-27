@@ -15,6 +15,8 @@ const CANDIDATE_ENTRIES = {
 	'blocks/gallery/index': 'src/blocks/gallery/index.js',
 	'blocks/gallery/view': 'src/blocks/gallery/view.js',
 	'blocks/form/index': 'src/blocks/form/index.js',
+	'blocks/language-switcher/index': 'src/blocks/language-switcher/index.js',
+	'blocks/language-switcher/view': 'src/blocks/language-switcher/view.js',
 };
 
 const activeEntries = {};

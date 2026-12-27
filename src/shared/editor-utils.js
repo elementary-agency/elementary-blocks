@@ -15,6 +15,33 @@ export function isTransparentColor( colorValue ) {
 	);
 }
 
+/**
+ * Resolves a WordPress preset color slug or custom color value from block context
+ * into a safe CSS value for 1:1 editor canvas previewing.
+ *
+ * @param {string|undefined} presetSlug  Theme color slug (e.g. 'contrast', 'base').
+ * @param {string|undefined} customColor Custom color string.
+ * @return {string} CSS color value or empty string.
+ */
+export function resolveEditorContextColor( presetSlug, customColor ) {
+	if ( typeof presetSlug === 'string' && presetSlug.trim() !== '' ) {
+		const cleanSlug = presetSlug
+			.trim()
+			.toLowerCase()
+			.replace( /[^a-z0-9_-]/g, '' );
+		if ( cleanSlug ) {
+			return `var(--wp--preset--color--${ cleanSlug })`;
+		}
+	}
+	if ( typeof customColor === 'string' && customColor.trim() !== '' ) {
+		const trimmed = customColor.trim();
+		if ( ! /[;{}<>"'\\]/.test( trimmed ) ) {
+			return trimmed;
+		}
+	}
+	return '';
+}
+
 export function buildEditorColorPalettes( blockEditorSettings ) {
 	const rawFeaturesPalette =
 		blockEditorSettings?.color?.palette ||
@@ -213,7 +240,10 @@ export function useFontLibraryOptions() {
 
 		const options = [
 			{
-				label: __( 'Inherit (Site / Theme Default)', 'elementary-blocks' ),
+				label: __(
+					'Inherit (Site / Theme Default)',
+					'elementary-blocks'
+				),
 				value: '',
 			},
 		];
@@ -262,6 +292,10 @@ export function useFontLibraryOptions() {
 
 /**
  * Computes responsive width CSS variables and custom-width flag for editor previews.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {number} min        Minimum allowed percentage.
+ * @return {Object} Width class and CSS custom properties.
  */
 export function buildWidthVars( attributes, min = 10 ) {
 	const clamp = ( val ) => {
@@ -287,6 +321,56 @@ export function buildWidthVars( attributes, min = 10 ) {
 			'--eb-w-scale-d': String( Number( ( wD / 100 ).toFixed( 2 ) ) ),
 			'--eb-w-scale-t': String( Number( ( wT / 100 ).toFixed( 2 ) ) ),
 			'--eb-w-scale-m': String( Number( ( wM / 100 ).toFixed( 2 ) ) ),
+		},
+	};
+}
+
+/**
+ * Computes responsive container width class and CSS variables for blocks
+ * supporting 'auto' shrink-wrap (Header & Navigation) alongside 'full' and 'custom' D/T/M %.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {number} min        Minimum allowed percentage.
+ * @return {Object} Width mode, class, and CSS custom properties.
+ */
+export function buildAutoWidthVars( attributes, min = 10 ) {
+	const mode = attributes.widthMode || 'auto';
+
+	if ( mode === 'auto' ) {
+		return {
+			widthMode: 'auto',
+			widthClass: 'eb-width-auto',
+			widthVars: {},
+		};
+	}
+
+	if ( mode === 'full' ) {
+		return {
+			widthMode: 'full',
+			widthClass: 'eb-width-full',
+			widthVars: {},
+		};
+	}
+
+	const clamp = ( val ) => {
+		const num = Number( val );
+		if ( Number.isNaN( num ) || num <= 0 ) {
+			return 100;
+		}
+		return Math.max( min, Math.min( 100, Math.round( num ) ) );
+	};
+
+	const wD = clamp( attributes.widthDesktop ?? 100 );
+	const wT = clamp( attributes.widthTablet ?? 100 );
+	const wM = clamp( attributes.widthMobile ?? 100 );
+
+	return {
+		widthMode: 'custom',
+		widthClass: 'eb-has-custom-width',
+		widthVars: {
+			'--eb-width-d': `${ wD }%`,
+			'--eb-width-t': `${ wT }%`,
+			'--eb-width-m': `${ wM }%`,
 		},
 	};
 }

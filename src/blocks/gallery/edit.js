@@ -119,7 +119,9 @@ function collectImagesFromEditorBlocks( blocks, targetAnchor, collected, seen ) 
 
 export default function Edit( { attributes, setAttributes } ) {
 	const {
-		displayMode,
+		modeDesktop,
+		modeTablet,
+		modeMobile,
 		imageSource,
 		sourcePageId,
 		sourceAnchor,
@@ -127,6 +129,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		itemOrder,
 		images,
 		imageSize,
+		loadingMode,
 		aspectRatio,
 		aspectRatioDesktop,
 		aspectRatioTablet,
@@ -332,16 +335,48 @@ export default function Edit( { attributes, setAttributes } ) {
 		} );
 	};
 
-	const isCarousel = displayMode === 'carousel';
-	const activeSpv = getResponsiveValue( 'slidesPerView' ) || 1;
-	const activeSpg = getResponsiveValue( 'slidesPerGroup' ) || 1;
-	const activeCols = getResponsiveValue( 'columns' ) || 1;
+	const effectiveModeD = modeDesktop || 'gallery';
+	const effectiveModeT = modeTablet || 'gallery';
+	const effectiveModeM = modeMobile || 'carousel';
+
+	const activeMode =
+		activeDevice === 'Mobile'
+			? effectiveModeM
+			: activeDevice === 'Tablet'
+			? effectiveModeT
+			: effectiveModeD;
+
+	const isActiveCarousel = activeMode === 'carousel';
+	const anyCarouselEnabled =
+		effectiveModeD === 'carousel' ||
+		effectiveModeT === 'carousel' ||
+		effectiveModeM === 'carousel';
+
+	const activeSpv =
+		activeDevice === 'Mobile'
+			? slidesPerViewMobile
+			: activeDevice === 'Tablet'
+			? slidesPerViewTablet
+			: slidesPerViewDesktop;
+	const activeSpg =
+		activeDevice === 'Mobile'
+			? slidesPerGroupMobile
+			: activeDevice === 'Tablet'
+			? slidesPerGroupTablet
+			: slidesPerGroupDesktop;
+	const activeCols =
+		activeDevice === 'Mobile'
+			? columnsMobile
+			: activeDevice === 'Tablet'
+			? columnsTablet
+			: columnsDesktop;
+
 	const activeGap = getResponsiveValue( 'slideGap' ) ?? 24;
 	const activeShowArrows = getResponsiveValue( 'showArrows' );
 	const activeArrowPosition = getResponsiveValue( 'arrowPosition' );
 	const activeShowDots = getResponsiveValue( 'showDots' );
 
-	const canSlideActive = isCarousel && totalItems > activeSpv;
+	const canSlideActive = isActiveCarousel && totalItems > activeSpv;
 	const maxStartIndex = Math.max( 0, totalItems - activeSpv );
 
 	useEffect( () => {
@@ -477,19 +512,29 @@ export default function Edit( { attributes, setAttributes } ) {
 	const canSlideM = totalItems > slidesPerViewMobile;
 
 	const stagePadD =
-		showArrowsDesktop && canSlideD && arrowPositionDesktop === 'outside'
+		effectiveModeD === 'carousel' &&
+		showArrowsDesktop &&
+		canSlideD &&
+		arrowPositionDesktop === 'outside'
 			? `${ arrowButtonSizeDesktop + arrowEdgeOffsetDesktop }px`
 			: '0px';
 	const stagePadT =
-		showArrowsTablet && canSlideT && arrowPositionTablet === 'outside'
+		effectiveModeT === 'carousel' &&
+		showArrowsTablet &&
+		canSlideT &&
+		arrowPositionTablet === 'outside'
 			? `${ arrowButtonSizeTablet + arrowEdgeOffsetTablet }px`
 			: '0px';
 	const stagePadM =
-		showArrowsMobile && canSlideM && arrowPositionMobile === 'outside'
+		effectiveModeM === 'carousel' &&
+		showArrowsMobile &&
+		canSlideM &&
+		arrowPositionMobile === 'outside'
 			? `${ arrowButtonSizeMobile + arrowEdgeOffsetMobile }px`
 			: '0px';
 
 	const effectiveStroke = arrowIconStrokeWidth ?? 2;
+	const effectiveLoading = loadingMode || 'auto';
 
 	const styleVars = {
 		...widthVars,
@@ -567,7 +612,12 @@ export default function Edit( { attributes, setAttributes } ) {
 		'eb-editor-root',
 		'eb-gallery--editor',
 		widthClass,
-		`eb-gallery--mode-${ displayMode }`,
+		`eb-gallery--d-${ effectiveModeD }`,
+		`eb-gallery--t-${ effectiveModeT }`,
+		`eb-gallery--m-${ effectiveModeM }`,
+		isActiveCarousel
+			? 'eb-gallery--editor-carousel'
+			: 'eb-gallery--editor-gallery',
 		ratioDesktop === 'original'
 			? 'eb-gallery--mosaic-d'
 			: 'eb-gallery--fixed-d',
@@ -626,6 +676,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		ratioTablet !== 'original' ||
 		ratioMobile !== 'original';
 
+	const carouselLabel = __( 'Carousel', 'elementary-blocks' );
+	const galleryLabel = __( 'Gallery', 'elementary-blocks' );
+
 	return (
 		<>
 			{ imageSource === 'manual' && ( images?.length || 0 ) > 0 && (
@@ -654,20 +707,25 @@ export default function Edit( { attributes, setAttributes } ) {
 
 			<InspectorControls>
 				<PanelBody
-					title={ __( 'Mode & Image Source', 'elementary-blocks' ) }
+					title={ __(
+						'Responsive Mode & Image Source',
+						'elementary-blocks'
+					) }
 					initialOpen={ true }
 				>
 					<SelectControl
-						label={ __( 'Display Mode', 'elementary-blocks' ) }
-						value={ displayMode }
-						options={ [
-							{
-								label: __(
-									'Carousel (Interactive Slider)',
+						label={
+							<ResponsiveLabel
+								label={ __(
+									'Display Mode',
 									'elementary-blocks'
-								),
-								value: 'carousel',
-							},
+								) }
+								activeDevice={ activeDevice }
+								onSelectDevice={ setPreviewDevice }
+							/>
+						}
+						value={ activeMode }
+						options={ [
 							{
 								label: __(
 									'Gallery (Static Mosaic / Grid)',
@@ -675,41 +733,62 @@ export default function Edit( { attributes, setAttributes } ) {
 								),
 								value: 'gallery',
 							},
+							{
+								label: __(
+									'Carousel (Interactive Slider)',
+									'elementary-blocks'
+								),
+								value: 'carousel',
+							},
 						] }
-						onChange={ ( val ) =>
-							setAttributes( { displayMode: val } )
-						}
+						onChange={ ( val ) => setResponsiveValue( 'mode', val ) }
+						help={ sprintf(
+							/* translators: 1: Desktop mode, 2: Tablet mode, 3: Mobile mode. */
+							__(
+								'Current setup — D: %1$s · T: %2$s · M: %3$s',
+								'elementary-blocks'
+							),
+							effectiveModeD === 'carousel'
+								? carouselLabel
+								: galleryLabel,
+							effectiveModeT === 'carousel'
+								? carouselLabel
+								: galleryLabel,
+							effectiveModeM === 'carousel'
+								? carouselLabel
+								: galleryLabel
+						) }
 						__nextHasNoMarginBottom={ true }
 						__next40pxDefaultSize={ true }
 					/>
 
-					<div style={ { marginTop: '14px' } }>
-						<SelectControl
-							label={ __( 'Image Source', 'elementary-blocks' ) }
-							value={ imageSource }
-							options={ [
-								{
-									label: __(
-										'Manual Selection (Media Library)',
-										'elementary-blocks'
-									),
-									value: 'manual',
-								},
-								{
-									label: __(
-										'From Page (Dynamic Single Source)',
-										'elementary-blocks'
-									),
-									value: 'from_page',
-								},
-							] }
-							onChange={ ( val ) =>
-								setAttributes( { imageSource: val } )
-							}
-							__nextHasNoMarginBottom={ true }
-							__next40pxDefaultSize={ true }
-						/>
-					</div>
+					<hr className="eb-divider" />
+
+					<SelectControl
+						label={ __( 'Image Source', 'elementary-blocks' ) }
+						value={ imageSource }
+						options={ [
+							{
+								label: __(
+									'Manual Selection (Media Library)',
+									'elementary-blocks'
+								),
+								value: 'manual',
+							},
+							{
+								label: __(
+									'From Page (Dynamic Single Source)',
+									'elementary-blocks'
+								),
+								value: 'from_page',
+							},
+						] }
+						onChange={ ( val ) =>
+							setAttributes( { imageSource: val } )
+						}
+						__nextHasNoMarginBottom={ true }
+						__next40pxDefaultSize={ true }
+					/>
 
 					{ imageSource === 'manual' ? (
 						<div style={ { marginTop: '14px' } }>
@@ -1136,7 +1215,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						/>
 					) }
 
-					{ isCarousel ? (
+					{ isActiveCarousel ? (
 						<>
 							<RangeControl
 								label={
@@ -1155,7 +1234,7 @@ export default function Edit( { attributes, setAttributes } ) {
 								onChange={ ( val ) =>
 									setResponsiveValue(
 										'slidesPerView',
-										val ?? 3
+										val ?? 1
 									)
 								}
 							/>
@@ -1252,6 +1331,43 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { imageSize: val } )
 						}
 					/>
+
+					<SelectControl
+						label={ __( 'Loading Priority', 'elementary-blocks' ) }
+						value={ effectiveLoading }
+						options={ [
+							{
+								label: __(
+									'Auto (Smart LCP Default)',
+									'elementary-blocks'
+								),
+								value: 'auto',
+							},
+							{
+								label: __(
+									'Lazy (Below the Fold)',
+									'elementary-blocks'
+								),
+								value: 'lazy',
+							},
+							{
+								label: __(
+									'Eager (Above the Fold / Hero)',
+									'elementary-blocks'
+								),
+								value: 'eager',
+							},
+						] }
+						help={ __(
+							'Auto & Eager protect LCP by prioritizing only the initial visible slice and lazy-loading offscreen items.',
+							'elementary-blocks'
+						) }
+						onChange={ ( val ) =>
+							setAttributes( { loadingMode: val } )
+						}
+						__nextHasNoMarginBottom={ true }
+						__next40pxDefaultSize={ true }
+					/>
 				</PanelBody>
 
 				<PanelBody
@@ -1331,7 +1447,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					) }
 				</PanelBody>
 
-				{ isCarousel && (
+				{ anyCarouselEnabled && (
 					<>
 						<PanelBody
 							title={ __(
@@ -1340,18 +1456,20 @@ export default function Edit( { attributes, setAttributes } ) {
 							) }
 							initialOpen={ false }
 						>
-							{ totalItems > 0 && ! canSlideActive && (
-								<Notice
-									status="info"
-									isDismissible={ false }
-									className="eb-gallery-notice"
-								>
-									{ __(
-										'Navigation is automatically hidden on this device because total images do not exceed Slides Per View.',
-										'elementary-blocks'
-									) }
-								</Notice>
-							) }
+							{ isActiveCarousel &&
+								totalItems > 0 &&
+								! canSlideActive && (
+									<Notice
+										status="info"
+										isDismissible={ false }
+										className="eb-gallery-notice"
+									>
+										{ __(
+											'Navigation is automatically hidden on this device because total images do not exceed Slides Per View.',
+											'elementary-blocks'
+										) }
+									</Notice>
+								) }
 							<ToggleControl
 								label={ __(
 									'Infinite Loop',
@@ -1420,6 +1538,18 @@ export default function Edit( { attributes, setAttributes } ) {
 							) }
 							initialOpen={ false }
 						>
+							{ ! isActiveCarousel && (
+								<Notice
+									status="info"
+									isDismissible={ false }
+									className="eb-gallery-notice"
+								>
+									{ __(
+										'Active device is set to Gallery mode. Switch device preview to a Carousel breakpoint (e.g. Mobile) to preview arrows and dots.',
+										'elementary-blocks'
+									) }
+								</Notice>
+							) }
 							<ToggleControl
 								label={
 									<ResponsiveLabel
@@ -1777,7 +1907,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					</PanelBody>
 				) }
 
-				{ isCarousel && (
+				{ anyCarouselEnabled && (
 					<>
 						<PanelBody
 							title={ __( 'Arrows Style', 'elementary-blocks' ) }
@@ -2132,17 +2262,17 @@ export default function Edit( { attributes, setAttributes } ) {
 							</p>
 						</div>
 					)
-				) : isCarousel ? (
-					<div className="eb-gallery-carousel-shell">
-						<div className="eb-gallery-carousel-stage">
-							<div className="eb-gallery-carousel-viewport">
-								<div className="eb-gallery-editor-track">
+				) : (
+					<div className="eb-gallery-shell">
+						<div className="eb-gallery-stage">
+							<div className="eb-gallery-viewport">
+								<div className="eb-gallery-track">
 									{ previewImages.map( ( item, idx ) => (
 										<div
 											key={ `${
 												item.id || 'img'
 											}-${ idx }` }
-											className="eb-gallery-slide"
+											className="eb-gallery-item"
 											onClick={ () => {
 												if (
 													imageSource === 'manual'
@@ -2171,61 +2301,68 @@ export default function Edit( { attributes, setAttributes } ) {
 								</div>
 							</div>
 
-							{ activeShowArrows && canSlideActive && (
-								<>
-									<button
-										type="button"
-										className="eb-gallery-arrow eb-gallery-arrow--prev"
-										onClick={ handlePrevSlide }
-										aria-label={ __(
-											'Previous slide',
-											'elementary-blocks'
-										) }
-									>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											xmlns="http://www.w3.org/2000/svg"
-											aria-hidden="true"
+							{ isActiveCarousel &&
+								activeShowArrows &&
+								canSlideActive && (
+									<>
+										<button
+											type="button"
+											className="eb-gallery-arrow eb-gallery-arrow--prev"
+											onClick={ handlePrevSlide }
+											aria-label={ __(
+												'Previous slide',
+												'elementary-blocks'
+											) }
 										>
-											<path
-												d="M15 18L9 12L15 6"
-												stroke="currentColor"
-												strokeWidth={ effectiveStroke }
-												strokeLinecap="round"
-												strokeLinejoin="round"
-											/>
-										</svg>
-									</button>
-									<button
-										type="button"
-										className="eb-gallery-arrow eb-gallery-arrow--next"
-										onClick={ handleNextSlide }
-										aria-label={ __(
-											'Next slide',
-											'elementary-blocks'
-										) }
-									>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											xmlns="http://www.w3.org/2000/svg"
-											aria-hidden="true"
+											<svg
+												viewBox="0 0 24 24"
+												fill="none"
+												xmlns="http://www.w3.org/2000/svg"
+												aria-hidden="true"
+											>
+												<path
+													d="M15 18L9 12L15 6"
+													stroke="currentColor"
+													strokeWidth={
+														effectiveStroke
+													}
+													strokeLinecap="round"
+													strokeLinejoin="round"
+												/>
+											</svg>
+										</button>
+										<button
+											type="button"
+											className="eb-gallery-arrow eb-gallery-arrow--next"
+											onClick={ handleNextSlide }
+											aria-label={ __(
+												'Next slide',
+												'elementary-blocks'
+											) }
 										>
-											<path
-												d="M9 6L15 12L9 18"
-												stroke="currentColor"
-												strokeWidth={ effectiveStroke }
-												strokeLinecap="round"
-												strokeLinejoin="round"
-											/>
-										</svg>
-									</button>
-								</>
-							) }
+											<svg
+												viewBox="0 0 24 24"
+												fill="none"
+												xmlns="http://www.w3.org/2000/svg"
+												aria-hidden="true"
+											>
+												<path
+													d="M9 6L15 12L9 18"
+													stroke="currentColor"
+													strokeWidth={
+														effectiveStroke
+													}
+													strokeLinecap="round"
+													strokeLinejoin="round"
+												/>
+											</svg>
+										</button>
+									</>
+								) }
 						</div>
 
-						{ activeShowDots &&
+						{ isActiveCarousel &&
+							activeShowDots &&
 							canSlideActive &&
 							pageSnapIndices.length > 1 && (
 								<div className="eb-gallery-pagination">
@@ -2261,38 +2398,6 @@ export default function Edit( { attributes, setAttributes } ) {
 									) }
 								</div>
 							) }
-					</div>
-				) : (
-					<div className="eb-gallery-shell">
-						<div className="eb-gallery-track">
-							{ previewImages.map( ( item, idx ) => (
-								<div
-									key={ `${ item.id || 'img' }-${ idx }` }
-									className="eb-gallery-item"
-									onClick={ () => {
-										if ( imageSource === 'manual' ) {
-											setSelectedImageIdx( idx );
-										}
-									} }
-								>
-									<div className="eb-gallery-card">
-										<div className="eb-gallery-card__media">
-											<img
-												src={ item.url }
-												alt={ item.alt || '' }
-												className="eb-gallery-card__image"
-												draggable="false"
-											/>
-										</div>
-										{ showTitle && item.title && (
-											<div className="eb-gallery-card__title">
-												{ item.title }
-											</div>
-										) }
-									</div>
-								</div>
-							) ) }
-						</div>
 					</div>
 				) }
 			</div>

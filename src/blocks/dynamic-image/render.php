@@ -129,21 +129,16 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_image' ) ) {
 			array( 'full', 'large', 'medium_large', 'medium' ),
 			'full'
 		);
-		$loading_mode = elementary_blocks_sanitize_enum(
-			$attributes['loadingMode'] ?? 'lazy',
-			array( 'lazy', 'eager' ),
-			'lazy'
-		);
 
-		$img_attr = array(
-			'class'    => 'eb-dynimg__img',
-			'decoding' => 'async',
-			'loading'  => $loading_mode,
+		$loading_attrs = elementary_blocks_resolve_image_loading_attrs(
+			$attributes['loadingMode'] ?? 'auto',
+			0,
+			1
 		);
-
-		if ( 'eager' === $loading_mode ) {
-			$img_attr['fetchpriority'] = 'high';
-		}
+		$img_attr      = array_merge(
+			array( 'class' => 'eb-dynimg__img' ),
+			$loading_attrs
+		);
 
 		$image_html = wp_get_attachment_image( $attachment_id, $image_size, false, $img_attr );
 		if ( '' === $image_html ) {

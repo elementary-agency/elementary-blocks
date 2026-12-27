@@ -1,7 +1,7 @@
 {
 	"name": "elementary-blocks",
-	"version": "1.0.0",
-	"description": "Lightweight, FSE-native Gutenberg block suite by Elementary Agency (Gallery, Info Box, Tabs, Form, Dynamic Image).",
+	"version": "1.1.0",
+	"description": "Lightweight, FSE-native Gutenberg block suite by Elementary Agency (Gallery, Info Box, Tabs, Form, Dynamic Image, Language Switcher).",
 	"homepage": "https://elementary.com.tr",
 	"repository": {
 		"type": "git",
@@ -14,16 +14,19 @@
 	"license": "GPL-2.0-or-later",
 	"private": true,
 	"scripts": {
+		"postinstall": "node bin/sync-flags.js",
+		"sync-flags": "node bin/sync-flags.js",
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
 		"lint:js": "wp-scripts lint-js",
 		"lint:css": "wp-scripts lint-style",
-		"package": "npm run build && rm -rf dist elementary-blocks.zip && mkdir -p dist/elementary-blocks && cp elementary-blocks.php uninstall.php readme.txt LICENSE dist/elementary-blocks/ && cp -R includes build dist/elementary-blocks/ && (cd dist && zip -rq ../elementary-blocks.zip elementary-blocks -x '*.DS_Store') && rm -rf dist"
+		"package": "npm run sync-flags && npm run build && rm -rf dist elementary-blocks.zip && mkdir -p dist/elementary-blocks && cp elementary-blocks.php uninstall.php readme.txt LICENSE dist/elementary-blocks/ && cp -R includes assets build dist/elementary-blocks/ && (cd dist && zip -rq ../elementary-blocks.zip elementary-blocks -x '*.DS_Store') && rm -rf dist"
 	},
 	"dependencies": {
 		"swiper": "^14.5.0"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^30.7.0"
+		"@wordpress/scripts": "^30.7.0",
+		"flag-icons": "^7.2.3"
 	}
 }

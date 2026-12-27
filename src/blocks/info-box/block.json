@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/info-box",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"title": "Elementary Info Box",
 	"category": "elementary",
 	"description": "Responsive card grid and hybrid carousel with flexible InnerBlocks containers for Full Site Editing.",
@@ -17,7 +17,10 @@
 	],
 	"textdomain": "elementary-blocks",
 	"supports": {
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"padding": true,
 			"margin": true

@@ -60,6 +60,8 @@ export default function Edit( { attributes, setAttributes } ) {
 	const ratioLabel =
 		matchedRatio?.short || __( 'Original', 'elementary-blocks' );
 
+	const effectiveLoading = loadingMode || 'auto';
+
 	const summaryParts = [ ratioLabel ];
 	if ( hasFixedRatio ) {
 		summaryParts.push(
@@ -69,9 +71,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		);
 	}
 	summaryParts.push( ( imageSize || 'full' ).toUpperCase() );
-	if ( loadingMode === 'eager' ) {
-		summaryParts.push( 'EAGER' );
-	}
+	summaryParts.push( effectiveLoading.toUpperCase() );
 
 	const rootClasses = [
 		'eb-dynimg',
@@ -213,11 +213,18 @@ export default function Edit( { attributes, setAttributes } ) {
 								'Loading Priority',
 								'elementary-blocks'
 							) }
-							value={ loadingMode }
+							value={ effectiveLoading }
 							options={ [
 								{
 									label: __(
-										'Lazy (Recommended for Galleries)',
+										'Auto (Smart LCP Default)',
+										'elementary-blocks'
+									),
+									value: 'auto',
+								},
+								{
+									label: __(
+										'Lazy (Below the Fold)',
 										'elementary-blocks'
 									),
 									value: 'lazy',
@@ -230,6 +237,10 @@ export default function Edit( { attributes, setAttributes } ) {
 									value: 'eager',
 								},
 							] }
+							help={ __(
+								'Auto lets WordPress prioritize above-the-fold LCP images and lazy-load lower Query Loop rows automatically.',
+								'elementary-blocks'
+							) }
 							onChange={ ( value ) =>
 								setAttributes( { loadingMode: value } )
 							}

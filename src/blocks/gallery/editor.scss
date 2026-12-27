@@ -8,7 +8,7 @@
 		--eb-gal-cols: var(--eb-gal-cols-desktop, 4);
 		--eb-gal-gap: var(--eb-gal-gap-desktop, 24px);
 		--eb-gal-ratio: var(--eb-gal-ratio-desktop, auto);
-		--eb-gal-stage-pad: var(--eb-gal-stage-pad-desktop, 60px);
+		--eb-gal-stage-pad: var(--eb-gal-stage-pad-desktop, 0px);
 		--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-desktop, 0px);
 		--eb-gal-arrow-size: var(--eb-gal-arrow-size-desktop, 44px);
 		--eb-gal-arrow-icon: var(--eb-gal-arrow-icon-desktop, 20px);
@@ -36,34 +36,6 @@
 		--eb-gal-arrow-icon: var(--eb-gal-arrow-icon-mobile, 16px);
 	}
 
-	.eb-gallery-editor-track {
-		display: flex;
-		align-items: stretch;
-		gap: var(--eb-gal-gap, 24px);
-		transition: transform var(--eb-gal-transition-speed, 500ms) ease;
-		transform: translate3d(
-			calc(
-				var(--eb-gal-preview-index, 0) * -1 *
-					(
-						(100% - (var(--eb-gal-spv, 3) - 1) * var(--eb-gal-gap, 24px)) /
-							var(--eb-gal-spv, 3) + var(--eb-gal-gap, 24px)
-					)
-			),
-			0,
-			0
-		);
-	}
-
-	.eb-gallery-slide {
-		display: flex;
-		flex: 0 0
-			calc(
-				(100% - (var(--eb-gal-spv, 3) - 1) * var(--eb-gal-gap, 24px)) /
-					var(--eb-gal-spv, 3)
-			);
-		min-width: 0;
-	}
-
 	&.eb-gallery--editor-has-ratio {
 		.eb-gallery-card__media {
 			aspect-ratio: var(--eb-gal-ratio, auto);
@@ -74,7 +46,49 @@
 		}
 	}
 
-	&.eb-gallery--mode-gallery {
+	&.eb-gallery--editor-carousel {
+		.eb-gallery-stage {
+			padding-inline: var(--eb-gal-stage-pad, 0px);
+		}
+		.eb-gallery-viewport {
+			overflow: hidden;
+		}
+		.eb-gallery-track {
+			display: flex;
+			align-items: stretch;
+			gap: var(--eb-gal-gap, 24px);
+			transition: transform var(--eb-gal-transition-speed, 500ms) ease;
+			transform: translate3d(
+				calc(
+					var(--eb-gal-preview-index, 0) * -1 *
+						(
+							(100% - (var(--eb-gal-spv, 3) - 1) * var(--eb-gal-gap, 24px)) /
+								var(--eb-gal-spv, 3) + var(--eb-gal-gap, 24px)
+						)
+				),
+				0,
+				0
+			);
+		}
+		.eb-gallery-item {
+			display: flex;
+			flex: 0 0
+				calc(
+					(100% - (var(--eb-gal-spv, 3) - 1) * var(--eb-gal-gap, 24px)) /
+						var(--eb-gal-spv, 3)
+				);
+			min-width: 0;
+		}
+	}
+
+	&.eb-gallery--editor-gallery {
+		.eb-gallery-stage {
+			padding-inline: 0;
+		}
+		.eb-gallery-viewport {
+			overflow: visible;
+		}
+
 		&[data-eb-device="desktop"].eb-gallery--mosaic-d,
 		&[data-eb-device="tablet"].eb-gallery--mosaic-t,
 		&[data-eb-device="mobile"].eb-gallery--mosaic-m {

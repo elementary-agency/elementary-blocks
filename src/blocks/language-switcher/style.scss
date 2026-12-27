@@ -1,0 +1,509 @@
+@use '../../shared/width' as *;
+
+@include eb-auto-width-box( '.wp-block-elementary-language-switcher.eb-lang' );
+
+.wp-block-elementary-language-switcher.eb-lang {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	font-family: var(--eb-lang-ff, inherit);
+	font-size: var(--eb-lang-fs, inherit);
+	font-weight: var(--eb-lang-fw, inherit);
+	font-style: var(--eb-lang-fst, inherit);
+	line-height: var(--eb-lang-lh, 1.25);
+	letter-spacing: var(--eb-lang-ls, inherit);
+	text-transform: var(--eb-lang-tt, inherit);
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+}
+
+/* Seamless integration inside FSE core/navigation and Row flex headers */
+.wp-block-navigation .wp-block-elementary-language-switcher.eb-lang,
+.wp-block-navigation__container > .wp-block-elementary-language-switcher.eb-lang,
+.wp-block-navigation-item > .wp-block-elementary-language-switcher.eb-lang {
+	margin: 0;
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Responsive Mode & Alignment Switching (Desktop / Tablet / Mobile)
+   ========================================================================== */
+.wp-block-elementary-language-switcher.eb-lang:not(.eb-editor-root) {
+	.eb-lang__view {
+		display: none;
+		max-width: 100%;
+	}
+
+	@media (min-width: 1025px) {
+		&.eb-lang--align-d-left {
+			justify-content: flex-start;
+		}
+		&.eb-lang--align-d-center {
+			justify-content: center;
+		}
+		&.eb-lang--align-d-right {
+			justify-content: flex-end;
+		}
+
+		&.eb-lang--d-dropdown .eb-lang__view--dropdown,
+		&.eb-lang--d-button .eb-lang__view--button,
+		&.eb-lang--d-inline .eb-lang__view--inline {
+			display: inline-flex;
+		}
+	}
+
+	@media (min-width: 768px) and (max-width: 1024px) {
+		&.eb-lang--align-t-left {
+			justify-content: flex-start;
+		}
+		&.eb-lang--align-t-center {
+			justify-content: center;
+		}
+		&.eb-lang--align-t-right {
+			justify-content: flex-end;
+		}
+
+		&.eb-lang--t-dropdown .eb-lang__view--dropdown,
+		&.eb-lang--t-button .eb-lang__view--button,
+		&.eb-lang--t-inline .eb-lang__view--inline {
+			display: inline-flex;
+		}
+	}
+
+	@media (max-width: 767px) {
+		&.eb-lang--align-m-left {
+			justify-content: flex-start;
+		}
+		&.eb-lang--align-m-center {
+			justify-content: center;
+		}
+		&.eb-lang--align-m-right {
+			justify-content: flex-end;
+		}
+
+		&.eb-lang--m-dropdown .eb-lang__view--dropdown,
+		&.eb-lang--m-button .eb-lang__view--button,
+		&.eb-lang--m-inline .eb-lang__view--inline {
+			display: inline-flex;
+		}
+	}
+}
+
+/* ==========================================================================
+   Trigger, Single Button & Inline Pill — Adaptive currentColor & No-Wrap
+   ========================================================================== */
+.wp-block-elementary-language-switcher.eb-lang :is(
+	button.eb-lang__btn,
+	a.eb-lang__btn,
+	span.eb-lang__btn
+) {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--eb-lang-item-gap, 8px);
+	margin: 0;
+	padding: var(--eb-lang-btn-py, 7px) var(--eb-lang-btn-px, 12px);
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	font-style: inherit;
+	line-height: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	white-space: nowrap !important;
+	word-break: keep-all !important;
+	overflow-wrap: normal !important;
+	flex-shrink: 0;
+	text-decoration: none !important;
+	cursor: pointer;
+	color: var(--eb-lang-btn-color, currentColor);
+	background-color: var(--eb-lang-btn-bg, transparent);
+	border-style: solid;
+	border-width: var(--eb-lang-btn-bw, 0px);
+	border-color: var(
+		--eb-lang-btn-border,
+		color-mix(in srgb, currentColor 24%, transparent)
+	);
+	border-radius: var(--eb-lang-btn-radius, 8px);
+	box-shadow: var(--eb-lang-btn-shadow, none);
+	transition:
+		color 0.18s ease,
+		background-color 0.18s ease,
+		border-color 0.18s ease,
+		box-shadow 0.18s ease;
+
+	&:hover,
+	&:focus-visible {
+		color: var(
+			--eb-lang-btn-hover-color,
+			var(--eb-lang-btn-color, currentColor)
+		);
+		background-color: var(
+			--eb-lang-btn-hover-bg,
+			var(
+				--eb-lang-btn-bg,
+				color-mix(in srgb, currentColor 8%, transparent)
+			)
+		);
+		border-color: var(
+			--eb-lang-btn-hover-border,
+			var(
+				--eb-lang-btn-border,
+				color-mix(in srgb, currentColor 36%, transparent)
+			)
+		);
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__text {
+	display: inline-block;
+	white-space: nowrap !important;
+	word-break: keep-all !important;
+	overflow-wrap: normal !important;
+	flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Local SVG Flags & Globe Icon
+   ========================================================================== */
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__flag {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--eb-lang-flag-w, 20px);
+	height: var(--eb-lang-flag-h, 15px);
+	flex: 0 0 var(--eb-lang-flag-w, 20px);
+	overflow: hidden;
+	line-height: 0;
+	box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__flag-img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover;
+	margin: 0 !important;
+	border: 0 !important;
+}
+
+.wp-block-elementary-language-switcher.eb-lang.eb-lang--flag-rect .eb-lang__flag {
+	border-radius: 0;
+}
+
+.wp-block-elementary-language-switcher.eb-lang.eb-lang--flag-rounded .eb-lang__flag {
+	border-radius: 3px;
+}
+
+.wp-block-elementary-language-switcher.eb-lang.eb-lang--flag-square .eb-lang__flag {
+	border-radius: 3px;
+}
+
+.wp-block-elementary-language-switcher.eb-lang.eb-lang--flag-circle .eb-lang__flag {
+	border-radius: 999px;
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__globe {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--eb-lang-flag-w, 20px);
+	height: var(--eb-lang-flag-w, 20px);
+	flex: 0 0 var(--eb-lang-flag-w, 20px);
+
+	svg {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+}
+
+/* ==========================================================================
+   Dropdown Menu Box (Synced with core/navigation Overlay Context)
+   ========================================================================== */
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__dropdown {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__chevron {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--eb-lang-chev-size, 14px);
+	height: var(--eb-lang-chev-size, 14px);
+	flex-shrink: 0;
+	transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+	svg {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__dropdown.is-open .eb-lang__chevron {
+	transform: rotate(180deg);
+}
+
+.wp-block-elementary-language-switcher.eb-lang ul.eb-lang__menu {
+	position: absolute;
+	top: calc(100% + var(--eb-lang-dd-offset, 8px));
+	z-index: 999;
+	display: flex;
+	flex-direction: column;
+	gap: var(--eb-lang-dd-item-gap, 2px);
+	min-width: var(--eb-lang-dd-min-w, 150px);
+	width: max-content;
+	max-width: min(320px, 92vw);
+	margin: 0 !important;
+	padding: var(--eb-lang-dd-pad, 6px) !important;
+	list-style: none !important;
+	color: var(
+		--eb-lang-dd-color,
+		var(
+			--eb-lang-nav-overlay-color,
+			var(--wp--preset--color--contrast, #111827)
+		)
+	);
+	background-color: var(
+		--eb-lang-dd-bg,
+		var(
+			--eb-lang-nav-overlay-bg,
+			var(--wp--preset--color--base, #ffffff)
+		)
+	);
+	border-style: solid;
+	border-width: var(--eb-lang-dd-bw, 1px);
+	border-color: var(
+		--eb-lang-dd-border,
+		color-mix(in srgb, currentColor 14%, transparent)
+	);
+	border-radius: var(--eb-lang-dd-radius, 10px);
+	box-shadow: var(
+		--eb-lang-dd-shadow,
+		0 10px 28px -4px rgba(15, 23, 42, 0.14)
+	);
+
+	&[hidden] {
+		display: none !important;
+	}
+
+	/* Invisible hover bridge across top offset gap */
+	&::before {
+		content: "";
+		position: absolute;
+		inset-inline: 0;
+		top: calc(-1 * var(--eb-lang-dd-offset, 8px) - 2px);
+		height: calc(var(--eb-lang-dd-offset, 8px) + 2px);
+	}
+}
+
+.wp-block-elementary-language-switcher.eb-lang.eb-lang--dd-left ul.eb-lang__menu {
+	inset-inline-start: 0;
+	inset-inline-end: auto;
+}
+
+.wp-block-elementary-language-switcher.eb-lang.eb-lang--dd-right ul.eb-lang__menu {
+	inset-inline-end: 0;
+	inset-inline-start: auto;
+}
+
+.wp-block-elementary-language-switcher.eb-lang.eb-lang--dd-center ul.eb-lang__menu {
+	left: 50%;
+	right: auto;
+	transform: translateX(-50%);
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__menu-item {
+	margin: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+}
+
+.wp-block-elementary-language-switcher.eb-lang :is(
+	a.eb-lang__menu-link,
+	span.eb-lang__menu-link
+) {
+	display: flex;
+	align-items: center;
+	gap: var(--eb-lang-item-gap, 8px);
+	width: 100%;
+	padding: var(--eb-lang-dd-item-py, 8px) var(--eb-lang-dd-item-px, 12px);
+	font-family: var(--eb-lang-ff, inherit);
+	font-size: var(--eb-lang-dd-fs, var(--eb-lang-fs, inherit));
+	font-weight: var(--eb-lang-dd-fw, var(--eb-lang-fw, inherit));
+	white-space: nowrap !important;
+	text-decoration: none !important;
+	color: inherit;
+	background-color: transparent;
+	border-radius: var(--eb-lang-dd-item-radius, 6px);
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
+
+	&:hover,
+	&:focus-visible {
+		color: var(--eb-lang-dd-hover-color, inherit);
+		background-color: var(
+			--eb-lang-dd-hover-bg,
+			color-mix(in srgb, currentColor 8%, transparent)
+		);
+	}
+
+	&.is-active {
+		color: var(--eb-lang-dd-active-color, inherit);
+		background-color: var(
+			--eb-lang-dd-active-bg,
+			color-mix(in srgb, currentColor 12%, transparent)
+		);
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
+	}
+}
+
+/* ==========================================================================
+   Inline Side-by-Side List Mode
+   ========================================================================== */
+.wp-block-elementary-language-switcher.eb-lang ul.eb-lang__inline {
+	display: inline-flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: var(--eb-lang-inline-gap, 10px);
+	margin: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__inline-item,
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__inline-item-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--eb-lang-inline-gap, 10px);
+	margin: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+	flex-shrink: 0;
+}
+
+.wp-block-elementary-language-switcher.eb-lang .eb-lang__sep {
+	display: inline-flex;
+	align-items: center;
+	margin: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+	color: var(--eb-lang-sep-color, currentColor);
+	opacity: 0.45;
+	user-select: none;
+	flex-shrink: 0;
+}
+
+.wp-block-elementary-language-switcher.eb-lang :is(
+	a.eb-lang__inline-link,
+	span.eb-lang__inline-link
+).is-active {
+	color: var(
+		--eb-lang-inline-active-color,
+		var(--eb-lang-btn-color, currentColor)
+	);
+	background-color: var(
+		--eb-lang-inline-active-bg,
+		var(
+			--eb-lang-btn-bg,
+			color-mix(in srgb, currentColor 11%, transparent)
+		)
+	);
+	border-color: var(
+		--eb-lang-inline-active-border,
+		var(
+			--eb-lang-btn-border,
+			color-mix(in srgb, currentColor 28%, transparent)
+		)
+	);
+}
+
+/* ==========================================================================
+   Mobile core/navigation Overlay Drawer Layout & Adaptive Color Safeguard
+   ========================================================================== */
+.wp-block-navigation__responsive-container.is-menu-open
+	.wp-block-elementary-language-switcher.eb-lang {
+	.eb-lang__dropdown {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	ul.eb-lang__menu {
+		position: static;
+		transform: none;
+		margin-top: var(--eb-lang-dd-offset, 8px) !important;
+		box-shadow: none;
+	}
+
+	&.eb-lang--adapt-drawer {
+		:is(button.eb-lang__btn, a.eb-lang__btn, span.eb-lang__btn) {
+			color: var(
+				--eb-lang-drawer-color,
+				var(--eb-lang-nav-overlay-color, currentColor)
+			);
+			background-color: var(--eb-lang-drawer-bg, transparent);
+			border-color: var(
+				--eb-lang-drawer-border,
+				color-mix(in srgb, currentColor 24%, transparent)
+			);
+
+			&:hover,
+			&:focus-visible {
+				color: var(
+					--eb-lang-drawer-color,
+					var(--eb-lang-nav-overlay-color, currentColor)
+				);
+				background-color: var(
+					--eb-lang-drawer-bg,
+					color-mix(in srgb, currentColor 8%, transparent)
+				);
+				border-color: var(
+					--eb-lang-drawer-border,
+					color-mix(in srgb, currentColor 36%, transparent)
+				);
+			}
+		}
+
+		:is(a.eb-lang__inline-link, span.eb-lang__inline-link).is-active {
+			color: var(
+				--eb-lang-drawer-color,
+				var(--eb-lang-nav-overlay-color, currentColor)
+			);
+			background-color: color-mix(in srgb, currentColor 12%, transparent);
+			border-color: var(
+				--eb-lang-drawer-border,
+				color-mix(in srgb, currentColor 32%, transparent)
+			);
+		}
+
+		.eb-lang__sep {
+			color: var(
+				--eb-lang-drawer-color,
+				var(--eb-lang-nav-overlay-color, currentColor)
+			);
+		}
+	}
+}
