@@ -1,7 +1,7 @@
 {
 	"name": "elementary-blocks",
-	"version": "1.1.0",
-	"description": "Lightweight, FSE-native Gutenberg block suite by Elementary Agency (Gallery, Info Box, Tabs, Form, Dynamic Image, Language Switcher).",
+	"version": "1.2.0",
+	"description": "Lightweight, modular FSE Gutenberg block suite for WordPress featuring Gallery, Info Box, Tabs, Form Styler, Language Switcher, Dynamic Image Frame and Dynamic Text.",
 	"homepage": "https://elementary.com.tr",
 	"repository": {
 		"type": "git",

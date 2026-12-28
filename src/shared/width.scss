@@ -1,6 +1,7 @@
 /**
- * Elementary Blocks — Unified Responsive Container Width & Overflow Protection.
- * Breakpoints: Desktop (1025px+), Tablet (768px–1024px), Mobile (0–767px).
+ * Elementary Blocks — Unified Responsive Container Width and Overflow Protection.
+ * Breakpoints: Desktop (1025px+), Tablet (768px–1024px) and Mobile (0–767px).
+ * Includes overflow and alignment guards for WordPress core Flex/Grid, legacy Spectra (UAGB) and modern Spectra Blocks Containers.
  */
 
 @mixin eb-responsive-width-vars {
@@ -39,7 +40,7 @@
 	}
 }
 
-// Centered inner shell for multi-element blocks (Gallery, Info Box, Tabs).
+// Centered inner shell for multi-element blocks (Gallery, Info Box and Tabs).
 @mixin eb-centered-shell {
 	width: var(--eb-width, 100%);
 	max-width: min(100%, 100vw);
@@ -47,11 +48,12 @@
 	margin-inline: auto;
 }
 
-// Outer wrapper scaling for blocks whose border/background/ratio lives on the root element (Form, Dynamic Image).
+// Outer wrapper scaling for blocks whose border/background/ratio lives on the root element (Form and Dynamic Image).
 @mixin eb-outer-box-width( $block-selector ) {
 	#{ $block-selector }.eb-has-custom-width {
 		width: var(--eb-width, 100%);
 		max-width: 100%;
+		min-width: 0;
 		margin-inline: auto;
 	}
 
@@ -68,7 +70,7 @@
 	}
 }
 
-// Auto Fit / Full / Custom D-T-M width mode for inline Header & Navigation blocks (Language Switcher).
+// Auto Fit / Full / Custom D-T-M width mode for inline blocks (Language Switcher and Dynamic Text).
 @mixin eb-auto-width-box( $block-selector ) {
 	#{ $block-selector } {
 		box-sizing: border-box;
@@ -114,38 +116,58 @@
 	}
 }
 
-// Prevents Swiper & Grid width overflow inside Flex, Stack, Grid, and Spectra containers.
+// Prevents Swiper, Grid and Frame overflow inside Flex, Stack, Grid, legacy UAGB and modern Spectra Containers.
 @mixin eb-container-overflow-guard( $block-selector, $scales-outer-box: false ) {
 	@if $scales-outer-box {
-		:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container)
+		:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container):not(.wp-block-spectra-container)
 			> #{ $block-selector }.alignfull:not(.eb-has-custom-width) {
 			width: auto;
 			max-width: none;
 		}
 
-		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
-			> #{ $block-selector }:not(.eb-has-custom-width),
-		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap, .wp-block-spectra-container)
+			> #{ $block-selector }:not(.eb-has-custom-width) {
+			width: 100%;
+			max-width: 100%;
+			min-width: 0;
+		}
+
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap, .wp-block-spectra-container)
 			> #{ $block-selector }.alignfull:not(.eb-has-custom-width) {
 			width: 100%;
 			max-width: 100%;
 			min-width: 0;
+			margin-inline: 0;
 		}
 	} @else {
-		:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container)
+		:is(.has-global-padding, .is-layout-constrained, .is-layout-flow, .entry-content):not(.is-layout-flex):not(.is-layout-grid):not(.wp-block-uagb-container):not(.wp-block-spectra-container)
 			> #{ $block-selector }.alignfull {
 			width: auto;
 			max-width: none;
 		}
 
-		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
-			> #{ $block-selector },
-		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap)
-			> #{ $block-selector }.alignfull {
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap, .wp-block-spectra-container)
+			> #{ $block-selector } {
 			width: 100%;
 			max-width: 100%;
 			min-width: 0;
 		}
+
+		:is(.is-layout-flex, .is-layout-grid, .wp-block-uagb-container, .uagb-container-inner-blocks-wrap, .wp-block-spectra-container)
+			> #{ $block-selector }.alignfull {
+			width: 100%;
+			max-width: 100%;
+			min-width: 0;
+			margin-inline: 0;
+		}
+	}
+
+	:is(.wp-block-spectra-container, .wp-block-uagb-container)
+		> .block-editor-inner-blocks
+		> .block-editor-block-list__layout
+		> #{ $block-selector }:not(.eb-has-custom-width) {
+		max-width: 100%;
+		min-width: 0;
 	}
 
 	.is-layout-flex:not(.is-vertical) > #{ $block-selector }:not(.eb-has-custom-width),

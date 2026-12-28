@@ -1,10 +1,10 @@
 @use '../../shared/editor-ui';
 
-.wp-block-elementary-dynamic-image.eb-dynimg--editor {
-	min-height: 96px;
+.wp-block-elementary-dynamic-image.eb-dynimg--is-placeholder .eb-dynimg__frame {
+	min-height: 156px;
 	background-color: #f8fafc;
 	border: 1px dashed #cbd5e1;
-	border-radius: 8px;
+	border-radius: var(--eb-dynimg-radius, 10px);
 }
 
 .wp-block-elementary-dynamic-image .eb-dynimg__placeholder {
@@ -12,18 +12,19 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 5px;
+	gap: 8px;
 	width: 100%;
 	height: 100%;
-	padding: 20px 14px;
+	min-height: 156px;
+	padding: 22px 18px;
 	text-align: center;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .wp-block-elementary-dynamic-image .eb-dynimg__icon {
 	display: inline-flex;
-	width: 24px;
-	height: 24px;
+	width: 26px;
+	height: 26px;
 	color: #475569;
 
 	svg {
@@ -33,7 +34,7 @@
 }
 
 .wp-block-elementary-dynamic-image .eb-dynimg__label {
-	font-size: 13px;
+	font-size: 13.5px;
 	font-weight: 600;
 	color: #0f172a;
 	word-break: break-word;
@@ -44,4 +45,37 @@
 	font-weight: 500;
 	color: #64748b;
 	letter-spacing: 0.02em;
+}
+
+.wp-block-elementary-dynamic-image .eb-dynimg__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 4px;
+}
+
+.wp-block-elementary-dynamic-image .eb-dynimg__badge {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	z-index: 4;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 8px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 10.5px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #ffffff;
+	background: rgba(15, 23, 42, 0.72);
+	backdrop-filter: blur(4px);
+	border-radius: 999px;
+	pointer-events: none;
+}
+
+.wp-block-elementary-dynamic-image.eb-editor-root a.eb-dynimg__link {
+	pointer-events: none;
 }

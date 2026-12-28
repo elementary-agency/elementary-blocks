@@ -1,6 +1,7 @@
 <?php
 /**
- * Admin Settings Page (Settings -> Elementary Blocks) for toggling blocks on/off.
+ * Top-level Admin Menu Page (Elementary Blocks) for toggling individual blocks on or off.
+ * Automatically positions right below Spectra Blocks when active.
  *
  * @package ElementaryBlocks
  */
@@ -49,18 +50,63 @@ function elementary_blocks_register_settings(): void {
 add_action( 'admin_init', 'elementary_blocks_register_settings' );
 
 /**
- * Adds "Elementary Blocks" under the WordPress Settings menu.
+ * Resolves a collision-free admin menu position right below Spectra Blocks if present,
+ * or directly above Appearance (position ~58.91) as a clean fallback.
+ *
+ * @return string
+ */
+function elementary_blocks_resolve_admin_menu_position(): string {
+	global $menu;
+
+	$base_position = 58.91;
+
+	if ( is_array( $menu ) ) {
+		$spectra_slugs = array( 'spectra', 'spectra-blocks', 'uag', 'uag_settings' );
+
+		foreach ( $menu as $pos_key => $menu_item ) {
+			if ( ! is_array( $menu_item ) || empty( $menu_item[2] ) || ! is_string( $menu_item[2] ) ) {
+				continue;
+			}
+
+			$slug = $menu_item[2];
+			if ( in_array( $slug, $spectra_slugs, true ) || 0 === strpos( $slug, 'spectra-' ) ) {
+				if ( is_numeric( $pos_key ) ) {
+					$base_position = floatval( $pos_key ) + 0.11;
+					break;
+				}
+			}
+		}
+
+		$offset   = 0;
+		$attempts = 0;
+		while ( $attempts < 50 ) {
+			$candidate = number_format( $base_position + ( $offset * 0.01 ), 2, '.', '' );
+			if ( ! isset( $menu[ $candidate ] ) ) {
+				return $candidate;
+			}
+			++$offset;
+			++$attempts;
+		}
+	}
+
+	return number_format( $base_position, 2, '.', '' );
+}
+
+/**
+ * Registers "Elementary Blocks" in the top-level WordPress admin sidebar.
  */
 function elementary_blocks_add_settings_page(): void {
-	add_options_page(
+	add_menu_page(
 		__( 'Elementary Blocks', 'elementary-blocks' ),
 		__( 'Elementary Blocks', 'elementary-blocks' ),
 		'manage_options',
 		'elementary-blocks',
-		'elementary_blocks_render_settings_page'
+		'elementary_blocks_render_settings_page',
+		'dashicons-screenoptions',
+		elementary_blocks_resolve_admin_menu_position()
 	);
 }
-add_action( 'admin_menu', 'elementary_blocks_add_settings_page' );
+add_action( 'admin_menu', 'elementary_blocks_add_settings_page', 99 );
 
 /**
  * Adds a quick "Settings" link on the WordPress Plugins list screen.
@@ -69,7 +115,7 @@ add_action( 'admin_menu', 'elementary_blocks_add_settings_page' );
  * @return string[]
  */
 function elementary_blocks_plugin_action_links( array $links ): array {
-	$settings_url  = admin_url( 'options-general.php?page=elementary-blocks' );
+	$settings_url  = admin_url( 'admin.php?page=elementary-blocks' );
 	$settings_link = sprintf(
 		'<a href="%1$s">%2$s</a>',
 		esc_url( $settings_url ),
@@ -87,7 +133,7 @@ add_filter( 'plugin_action_links_' . plugin_basename( ELEMENTARY_BLOCKS_FILE ), 
  * @param string $hook_suffix Current admin page hook.
  */
 function elementary_blocks_enqueue_admin_styles( string $hook_suffix ): void {
-	if ( 'settings_page_elementary-blocks' !== $hook_suffix ) {
+	if ( 'toplevel_page_elementary-blocks' !== $hook_suffix && 'settings_page_elementary-blocks' !== $hook_suffix ) {
 		return;
 	}
 
@@ -125,7 +171,7 @@ function elementary_blocks_enqueue_admin_styles( string $hook_suffix ): void {
 add_action( 'admin_enqueue_scripts', 'elementary_blocks_enqueue_admin_styles' );
 
 /**
- * Renders the Settings -> Elementary Blocks page.
+ * Renders the Elementary Blocks module management screen.
  */
 function elementary_blocks_render_settings_page(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -138,6 +184,8 @@ function elementary_blocks_render_settings_page(): void {
 	$polylang_active = elementary_blocks_is_polylang_active();
 	?>
 	<div class="wrap eb-admin-wrap">
+		<?php settings_errors(); ?>
+
 		<div class="eb-admin-header">
 			<h1><?php echo esc_html__( 'Elementary Blocks', 'elementary-blocks' ); ?></h1>
 			<span class="eb-admin-version">v<?php echo esc_html( ELEMENTARY_BLOCKS_VERSION ); ?></span>

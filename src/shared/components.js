@@ -8,6 +8,7 @@ import {
 	Dropdown,
 	ColorPalette,
 	ColorIndicator,
+	Notice,
 } from '@wordpress/components';
 import { isTransparentColor } from './editor-utils';
 import { BUNDLED_FLAGS, getLocalFlagUrl } from './flags-data';
@@ -77,6 +78,7 @@ export function ContainerWidthControl( {
 	onSelectDevice,
 	min = 10,
 	allowAutoMode = false,
+	autoLabel,
 } ) {
 	const attrKey = `width${ activeDevice }`;
 	const currentVal = attributes[ attrKey ] ?? 100;
@@ -97,10 +99,12 @@ export function ContainerWidthControl( {
 					value={ widthMode }
 					options={ [
 						{
-							label: __(
-								'Auto Fit (Recommended for Header & Nav)',
-								'elementary-blocks'
-							),
+							label:
+								autoLabel ||
+								__(
+									'Auto Fit (Recommended for Header & Nav)',
+									'elementary-blocks'
+								),
 							value: 'auto',
 						},
 						{
@@ -197,6 +201,109 @@ export function ContainerWidthControl( {
 			__nextHasNoMarginBottom={ true }
 			__next40pxDefaultSize={ true }
 		/>
+	);
+}
+
+export function EntranceMotionControl( { attributes, setAttributes } ) {
+	const animation = attributes.motionAnimation || 'none';
+	const duration = attributes.motionDuration ?? 600;
+	const delay = attributes.motionDelay ?? 0;
+
+	return (
+		<div className="eb-motion-control">
+			<SelectControl
+				label={ __( 'Entrance Animation', 'elementary-blocks' ) }
+				value={ animation }
+				options={ [
+					{
+						label: __(
+							'None (0 KB Frontend Assets)',
+							'elementary-blocks'
+						),
+						value: 'none',
+					},
+					{
+						label: __( 'Fade In', 'elementary-blocks' ),
+						value: 'fade-in',
+					},
+					{
+						label: __( 'Fade Up', 'elementary-blocks' ),
+						value: 'fade-up',
+					},
+					{
+						label: __( 'Fade Down', 'elementary-blocks' ),
+						value: 'fade-down',
+					},
+					{
+						label: __( 'Zoom In', 'elementary-blocks' ),
+						value: 'zoom-in',
+					},
+					{
+						label: __( 'Zoom Out', 'elementary-blocks' ),
+						value: 'zoom-out',
+					},
+				] }
+				onChange={ ( val ) =>
+					setAttributes( { motionAnimation: val || 'none' } )
+				}
+				__nextHasNoMarginBottom={ true }
+				__next40pxDefaultSize={ true }
+			/>
+
+			{ animation !== 'none' && (
+				<>
+					<div style={ { marginTop: '12px' } }>
+						<RangeControl
+							label={ __(
+								'Duration (ms)',
+								'elementary-blocks'
+							) }
+							value={ duration }
+							onChange={ ( val ) =>
+								setAttributes( {
+									motionDuration: val ?? 600,
+								} )
+							}
+							min={ 150 }
+							max={ 2000 }
+							step={ 50 }
+							allowReset={ true }
+							resetFallbackValue={ 600 }
+							__nextHasNoMarginBottom={ true }
+							__next40pxDefaultSize={ true }
+						/>
+					</div>
+
+					<div style={ { marginTop: '12px' } }>
+						<RangeControl
+							label={ __( 'Delay (ms)', 'elementary-blocks' ) }
+							value={ delay }
+							onChange={ ( val ) =>
+								setAttributes( {
+									motionDelay: val ?? 0,
+								} )
+							}
+							min={ 0 }
+							max={ 3000 }
+							step={ 50 }
+							allowReset={ true }
+							resetFallbackValue={ 0 }
+							__nextHasNoMarginBottom={ true }
+							__next40pxDefaultSize={ true }
+						/>
+					</div>
+
+					<div style={ { marginTop: '12px' } }>
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'Avoid entrance animations on above-the-fold hero elements so initial opacity does not delay Largest Contentful Paint (LCP).',
+								'elementary-blocks'
+							) }
+						</Notice>
+					</div>
+				</>
+			) }
+		</div>
 	);
 }
 

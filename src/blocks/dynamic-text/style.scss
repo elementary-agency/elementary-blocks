@@ -1,0 +1,286 @@
+@use '../../shared/width' as *;
+
+@mixin eb-dyntext-apply-align-bp( $bp ) {
+	&.eb-dyntext--align-#{ $bp }-left {
+		text-align: left;
+
+		&.eb-dyntext--role-button {
+			justify-content: flex-start;
+		}
+	}
+
+	&.eb-dyntext--align-#{ $bp }-center {
+		text-align: center;
+
+		&.eb-dyntext--role-button {
+			justify-content: center;
+		}
+	}
+
+	&.eb-dyntext--align-#{ $bp }-right {
+		text-align: right;
+
+		&.eb-dyntext--role-button {
+			justify-content: flex-end;
+		}
+	}
+
+	&.eb-dyntext--has-fs-#{ $bp } {
+		&.eb-dyntext--role-text,
+		&.eb-dyntext--role-button .eb-dyntext__btn {
+			font-size: var(--eb-dyntext-fs-#{ $bp });
+		}
+	}
+}
+
+@include eb-auto-width-box( '.wp-block-elementary-dynamic-text.eb-dyntext' );
+@include eb-container-overflow-guard( '.wp-block-elementary-dynamic-text.eb-dyntext', true );
+
+.wp-block-elementary-dynamic-text.eb-dyntext {
+	overflow-wrap: break-word;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	&.eb-width-auto.eb-dyntext--role-text {
+		display: inline-block;
+	}
+
+	&.eb-dyntext--role-button {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+
+		&.eb-width-auto {
+			display: inline-flex;
+		}
+	}
+
+	&:not(.eb-editor-root) {
+		@media (min-width: 1025px) {
+			@include eb-dyntext-apply-align-bp( 'd' );
+		}
+
+		@media (min-width: 768px) and (max-width: 1024px) {
+			@include eb-dyntext-apply-align-bp( 't' );
+		}
+
+		@media (max-width: 767px) {
+			@include eb-dyntext-apply-align-bp( 'm' );
+		}
+	}
+
+	&.eb-editor-root {
+		&[data-eb-device="desktop"] {
+			@include eb-dyntext-apply-align-bp( 'd' );
+		}
+
+		&[data-eb-device="tablet"] {
+			@include eb-dyntext-apply-align-bp( 't' );
+		}
+
+		&[data-eb-device="mobile"] {
+			@include eb-dyntext-apply-align-bp( 'm' );
+		}
+	}
+}
+
+/* ==========================================================================
+   Inner Link, Theme Button (.wp-element-button) and Prefix / Suffix Layout
+   ========================================================================== */
+
+.wp-block-elementary-dynamic-text .eb-dyntext__link {
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	text-decoration: inherit;
+	transition: color var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1);
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+}
+
+.wp-block-elementary-dynamic-text.eb-dyntext--decor-none .eb-dyntext__link {
+	text-decoration: none;
+}
+
+.wp-block-elementary-dynamic-text.eb-dyntext--decor-underline .eb-dyntext__link {
+	text-decoration: underline;
+	text-underline-offset: 0.16em;
+}
+
+.wp-block-elementary-dynamic-text.eb-dyntext--decor-hover-underline .eb-dyntext__link {
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.16em;
+	}
+}
+
+.wp-block-elementary-dynamic-text .eb-dyntext__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	text-decoration: none;
+	transition:
+		color var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		background-color var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		border-color var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		transform var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wp-block-elementary-dynamic-text.eb-dyntext--btn-stretch .eb-dyntext__btn {
+	width: 100%;
+}
+
+.wp-block-elementary-dynamic-text.eb-dyntext--has-affix {
+	.eb-dyntext__btn {
+		gap: var(--eb-dyntext-affix-gap, 4px);
+	}
+
+	&.eb-dyntext--role-text {
+		.eb-dyntext__prefix {
+			margin-inline-end: var(--eb-dyntext-affix-gap, 4px);
+		}
+
+		.eb-dyntext__suffix {
+			margin-inline-start: var(--eb-dyntext-affix-gap, 4px);
+		}
+	}
+}
+
+/* ==========================================================================
+   Override-Only Typography, Colors, Box, Shadow and Hover Transitions
+   (Applied strictly when explicitly enabled so theme.json defaults stay intact)
+   ========================================================================== */
+
+.wp-block-elementary-dynamic-text.eb-dyntext--role-text {
+	transition:
+		color var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		background-color var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		border-color var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1),
+		transform var(--eb-dyntext-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1);
+
+	&.eb-dyntext--has-ff {
+		font-family: var(--eb-dyntext-ff);
+	}
+	&.eb-dyntext--has-fw {
+		font-weight: var(--eb-dyntext-fw);
+	}
+	&.eb-dyntext--has-lh {
+		line-height: var(--eb-dyntext-lh);
+	}
+	&.eb-dyntext--has-ls {
+		letter-spacing: var(--eb-dyntext-ls);
+	}
+	&.eb-dyntext--has-tt {
+		text-transform: var(--eb-dyntext-tt);
+	}
+	&.eb-dyntext--has-color {
+		color: var(--eb-dyntext-color);
+	}
+	&.eb-dyntext--has-bg {
+		background-color: var(--eb-dyntext-bg);
+	}
+	&.eb-dyntext--has-pad {
+		padding: var(--eb-dyntext-py, 10px) var(--eb-dyntext-px, 18px);
+	}
+	&.eb-dyntext--has-border {
+		border-style: solid;
+		border-width: var(--eb-dyntext-bw, 1px);
+		border-color: var(--eb-dyntext-border, currentColor);
+		border-radius: var(--eb-dyntext-radius, 8px);
+	}
+	&.eb-dyntext--has-shadow {
+		box-shadow: var(--eb-dyntext-shadow);
+	}
+
+	&:is(:hover, :focus-within) {
+		&.eb-dyntext--has-hover-color {
+			color: var(--eb-dyntext-color-hover);
+		}
+		&.eb-dyntext--has-hover-bg {
+			background-color: var(--eb-dyntext-bg-hover);
+		}
+		&.eb-dyntext--has-hover-border {
+			border-color: var(--eb-dyntext-border-hover);
+		}
+		&.eb-dyntext--has-hover-shadow {
+			box-shadow: var(--eb-dyntext-shadow-hover);
+		}
+	}
+}
+
+.wp-block-elementary-dynamic-text.eb-dyntext--role-button {
+	&.eb-dyntext--has-ff .eb-dyntext__btn {
+		font-family: var(--eb-dyntext-ff);
+	}
+	&.eb-dyntext--has-fw .eb-dyntext__btn {
+		font-weight: var(--eb-dyntext-fw);
+	}
+	&.eb-dyntext--has-lh .eb-dyntext__btn {
+		line-height: var(--eb-dyntext-lh);
+	}
+	&.eb-dyntext--has-ls .eb-dyntext__btn {
+		letter-spacing: var(--eb-dyntext-ls);
+	}
+	&.eb-dyntext--has-tt .eb-dyntext__btn {
+		text-transform: var(--eb-dyntext-tt);
+	}
+	&.eb-dyntext--has-color .eb-dyntext__btn {
+		color: var(--eb-dyntext-color);
+	}
+	&.eb-dyntext--has-bg .eb-dyntext__btn {
+		background-color: var(--eb-dyntext-bg);
+	}
+	&.eb-dyntext--has-pad .eb-dyntext__btn {
+		padding: var(--eb-dyntext-py, 10px) var(--eb-dyntext-px, 18px);
+	}
+	&.eb-dyntext--has-border .eb-dyntext__btn {
+		border-style: solid;
+		border-width: var(--eb-dyntext-bw, 1px);
+		border-color: var(--eb-dyntext-border, currentColor);
+		border-radius: var(--eb-dyntext-radius, 8px);
+	}
+	&.eb-dyntext--has-shadow .eb-dyntext__btn {
+		box-shadow: var(--eb-dyntext-shadow);
+	}
+
+	.eb-dyntext__btn:is(:hover, :focus-visible) {
+		color: var(--eb-dyntext-color-hover, var(--eb-dyntext-color));
+	}
+
+	&.eb-dyntext--has-hover-color .eb-dyntext__btn:is(:hover, :focus-visible) {
+		color: var(--eb-dyntext-color-hover);
+	}
+	&.eb-dyntext--has-hover-bg .eb-dyntext__btn:is(:hover, :focus-visible) {
+		background-color: var(--eb-dyntext-bg-hover);
+	}
+	&.eb-dyntext--has-hover-border .eb-dyntext__btn:is(:hover, :focus-visible) {
+		border-color: var(--eb-dyntext-border-hover);
+	}
+	&.eb-dyntext--has-hover-shadow .eb-dyntext__btn:is(:hover, :focus-visible) {
+		box-shadow: var(--eb-dyntext-shadow-hover);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.wp-block-elementary-dynamic-text.eb-dyntext--role-text.eb-dyntext--hover-lift:is(:hover, :focus-within) {
+		transform: translate3d(0, calc(-1 * var(--eb-dyntext-lift, 3px)), 0);
+	}
+
+	.wp-block-elementary-dynamic-text.eb-dyntext--role-button.eb-dyntext--hover-lift .eb-dyntext__btn:is(:hover, :focus-visible) {
+		transform: translate3d(0, calc(-1 * var(--eb-dyntext-lift, 3px)), 0);
+	}
+}

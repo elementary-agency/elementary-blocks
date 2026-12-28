@@ -1,5 +1,8 @@
 import './lightbox.scss';
 
+const TRIGGER_SELECTOR =
+	'.eb-lightbox-trigger, [data-eb-lightbox-item="true"]';
+
 let overlayEl = null;
 let imgEl = null;
 let counterEl = null;
@@ -270,7 +273,7 @@ function openLightbox( items, startIndex, counterFlag, triggerEl ) {
 
 function resolveOrderedTriggers( containerRoot ) {
 	const rawTriggers = Array.from(
-		containerRoot.querySelectorAll( '.eb-lightbox-trigger' )
+		containerRoot.querySelectorAll( TRIGGER_SELECTOR )
 	).filter( ( btn ) => ! btn.closest( '.swiper-slide-duplicate' ) );
 
 	if ( rawTriggers.length <= 1 ) {
@@ -352,7 +355,7 @@ function bindLightboxContainer( containerRoot ) {
 	containerRoot.addEventListener( 'pointercancel', clearPointer );
 
 	containerRoot.addEventListener( 'click', ( event ) => {
-		const triggerBtn = event.target.closest( '.eb-lightbox-trigger' );
+		const triggerBtn = event.target.closest( TRIGGER_SELECTOR );
 		if ( ! triggerBtn || ! containerRoot.contains( triggerBtn ) ) {
 			return;
 		}
@@ -391,11 +394,13 @@ function bindLightboxContainer( containerRoot ) {
 			return {
 				src:
 					btn.getAttribute( 'data-eb-full-src' ) ||
+					btn.getAttribute( 'data-eb-lightbox-src' ) ||
 					fallbackImg?.currentSrc ||
 					fallbackImg?.src ||
 					'',
 				alt:
 					btn.getAttribute( 'data-eb-alt' ) ||
+					btn.getAttribute( 'data-eb-lightbox-alt' ) ||
 					fallbackImg?.alt ||
 					'',
 			};

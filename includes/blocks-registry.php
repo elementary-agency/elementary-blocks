@@ -1,6 +1,6 @@
 <?php
 /**
- * Central block module registry, category registration, core/navigation integration, and conditional asset loader.
+ * Central block module registry, category registration, core/navigation integration and conditional asset loader.
  *
  * @package ElementaryBlocks
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'ELEMENTARY_BLOCKS_OPTION_KEY', 'elementary_blocks_active_modules' );
 
 /**
- * Returns the canonical registry of all 6 toggleable block modules.
+ * Returns the canonical registry of all 7 toggleable block modules.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -21,7 +21,7 @@ function elementary_blocks_get_modules(): array {
 		'gallery'           => array(
 			'title'       => __( 'Elementary Gallery', 'elementary-blocks' ),
 			'slug'        => 'elementary/gallery',
-			'description' => __( 'Hybrid per-device Mosaic/Grid gallery & Swiper carousel, dynamic From Page sourcing, smart LCP priority, and zero-dependency lightbox.', 'elementary-blocks' ),
+			'description' => __( 'Hybrid per-device Mosaic/Grid gallery and Swiper carousel with dynamic From Page sourcing, smart LCP priority and zero-dependency lightbox.', 'elementary-blocks' ),
 			'dirs'        => array( 'gallery' ),
 		),
 		'info-box'          => array(
@@ -33,26 +33,32 @@ function elementary_blocks_get_modules(): array {
 		'tabs'              => array(
 			'title'       => __( 'Elementary Tabs', 'elementary-blocks' ),
 			'slug'        => 'elementary/tabs',
-			'description' => __( 'Unrestricted InnerBlocks content transforming between Horizontal Tabs, Vertical Tabs, and Accordion per device.', 'elementary-blocks' ),
+			'description' => __( 'Unrestricted InnerBlocks content transforming between Horizontal Tabs, Vertical Tabs and Accordion per device.', 'elementary-blocks' ),
 			'dirs'        => array( 'tab-item', 'tabs' ),
 		),
 		'form'              => array(
 			'title'        => __( 'Elementary Form', 'elementary-blocks' ),
 			'slug'         => 'elementary/form',
-			'description'  => __( 'Visual FSE form styler for Contact Form 7 with WP Font Library typography, Turnstile cleanup, and live state simulator.', 'elementary-blocks' ),
+			'description'  => __( 'Visual FSE form styler for Contact Form 7 with WP Font Library typography, Turnstile cleanup and live state simulator.', 'elementary-blocks' ),
 			'dirs'         => array( 'form' ),
 			'requires_cf7' => true,
 		),
 		'dynamic-image'     => array(
 			'title'       => __( 'Elementary Dynamic Image', 'elementary-blocks' ),
 			'slug'        => 'elementary/dynamic-image',
-			'description' => __( 'Renders high-resolution images directly from native custom post meta fields inside FSE templates and Query Loops with smart LCP priority.', 'elementary-blocks' ),
+			'description' => __( 'Adjustable responsive image frame supporting Media Library and custom post meta sources with per-device height modes, focal point, hover zoom, lightbox and entrance motion.', 'elementary-blocks' ),
 			'dirs'        => array( 'dynamic-image' ),
+		),
+		'dynamic-text'      => array(
+			'title'       => __( 'Elementary Dynamic Text', 'elementary-blocks' ),
+			'slug'        => 'elementary/dynamic-text',
+			'description' => __( 'Theme-native FSE heading, text and button block supporting static copy, post meta, term meta and Query Loop shortcodes with conditional formatting and entrance motion.', 'elementary-blocks' ),
+			'dirs'        => array( 'dynamic-text' ),
 		),
 		'language-switcher' => array(
 			'title'          => __( 'Elementary Language Switcher', 'elementary-blocks' ),
 			'slug'           => 'elementary/language-switcher',
-			'description'    => __( 'FSE header & core/navigation language switcher with dropdown, button & inline modes, local SVG flags, and optional Polylang sync.', 'elementary-blocks' ),
+			'description'    => __( 'FSE header and core/navigation language switcher with dropdown, button and inline modes, local SVG flags and optional Polylang sync.', 'elementary-blocks' ),
 			'dirs'           => array( 'language-switcher' ),
 			'check_polylang' => true,
 		),
@@ -83,7 +89,7 @@ function elementary_blocks_get_active_modules(): array {
 /**
  * Checks whether a specific block module is currently enabled.
  *
- * @param string $module_key Module identifier ('gallery', 'info-box', 'tabs', 'form', 'dynamic-image', 'language-switcher').
+ * @param string $module_key Module identifier ('gallery', 'info-box', 'tabs', 'form', 'dynamic-image', 'dynamic-text', 'language-switcher').
  * @return bool
  */
 function elementary_blocks_is_module_active( string $module_key ): bool {
@@ -144,14 +150,14 @@ function elementary_blocks_register_category( $categories ): array {
 add_filter( 'block_categories_all', 'elementary_blocks_register_category', 10, 1 );
 
 /**
- * Registers shared conditional frontend assets (Swiper, Lightbox, View controllers)
+ * Registers shared conditional frontend assets (Swiper, Lightbox, Entrance Motion and View controllers)
  * and registers all enabled Gutenberg blocks from compiled metadata.
  */
 function elementary_blocks_register_all(): void {
 	$build_dir = ELEMENTARY_BLOCKS_PATH . 'build';
 	$build_url = ELEMENTARY_BLOCKS_URL . 'build';
 
-	// 1. Shared Conditional Swiper Engine (used by Gallery & Info Box only when Carousel is active).
+	// 1. Shared Conditional Swiper Engine (used by Gallery and Info Box only when Carousel is active).
 	$swiper_asset_file = $build_dir . '/shared/swiper.asset.php';
 	$swiper_asset      = file_exists( $swiper_asset_file )
 		? require $swiper_asset_file
@@ -208,7 +214,36 @@ function elementary_blocks_register_all(): void {
 		);
 	}
 
-	// 3. Conditional Block View Scripts (Gallery, Info Box, Tabs, Language Switcher).
+	// 3. Shared Conditional Entrance Motion Engine (0 KB unless a block enables an entrance animation).
+	$motion_asset_file = $build_dir . '/shared/motion.asset.php';
+	$motion_asset      = file_exists( $motion_asset_file )
+		? require $motion_asset_file
+		: array(
+			'dependencies' => array(),
+			'version'      => ELEMENTARY_BLOCKS_VERSION,
+		);
+
+	if ( file_exists( $build_dir . '/shared/motion.js' ) ) {
+		wp_register_script(
+			'elementary-blocks-motion',
+			$build_url . '/shared/motion.js',
+			$motion_asset['dependencies'],
+			$motion_asset['version'],
+			true
+		);
+	}
+
+	if ( file_exists( $build_dir . '/shared/motion.css' ) ) {
+		wp_register_style(
+			'elementary-blocks-motion',
+			$build_url . '/shared/motion.css',
+			array(),
+			$motion_asset['version']
+		);
+		wp_style_add_data( 'elementary-blocks-motion', 'rtl', 'replace' );
+	}
+
+	// 4. Conditional Block View Scripts (Gallery, Info Box, Tabs and Language Switcher).
 	$conditional_views = array(
 		'gallery'           => array( 'elementary-blocks-swiper' ),
 		'info-box'          => array( 'elementary-blocks-swiper' ),
@@ -241,7 +276,7 @@ function elementary_blocks_register_all(): void {
 		);
 	}
 
-	// 4. Register Enabled Block Types.
+	// 5. Register Enabled Block Types.
 	$modules = elementary_blocks_get_modules();
 	$active  = elementary_blocks_get_active_modules();
 

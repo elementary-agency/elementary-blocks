@@ -19,7 +19,7 @@ export function isTransparentColor( colorValue ) {
  * Resolves a WordPress preset color slug or custom color value from block context
  * into a safe CSS value for 1:1 editor canvas previewing.
  *
- * @param {string|undefined} presetSlug  Theme color slug (e.g. 'contrast', 'base').
+ * @param {string|undefined} presetSlug  Theme color slug (e.g. 'contrast' or 'base').
  * @param {string|undefined} customColor Custom color string.
  * @return {string} CSS color value or empty string.
  */
@@ -224,7 +224,7 @@ export function useEditorColorPalettes() {
 }
 
 /**
- * Extracts installed WP Font Library, theme.json presets, and clean system font stacks.
+ * Extracts installed WP Font Library, theme.json presets and clean system font stacks.
  */
 export function useFontLibraryOptions() {
 	const settings = useSelect(
@@ -291,6 +291,25 @@ export function useFontLibraryOptions() {
 }
 
 /**
+ * Maps an Elementary shadow preset key ('none', 'sm', 'md', 'lg') to a CSS box-shadow string for editor previews.
+ *
+ * @param {string|undefined} preset Shadow preset key.
+ * @return {string} CSS box-shadow value.
+ */
+export function resolveShadowPresetCss( preset ) {
+	switch ( preset ) {
+		case 'sm':
+			return '0 2px 6px rgba(15, 23, 42, 0.07)';
+		case 'md':
+			return '0 10px 24px -4px rgba(15, 23, 42, 0.12)';
+		case 'lg':
+			return '0 20px 38px -8px rgba(15, 23, 42, 0.18)';
+		default:
+			return 'none';
+	}
+}
+
+/**
  * Computes responsive width CSS variables and custom-width flag for editor previews.
  *
  * @param {Object} attributes Block attributes.
@@ -327,11 +346,11 @@ export function buildWidthVars( attributes, min = 10 ) {
 
 /**
  * Computes responsive container width class and CSS variables for blocks
- * supporting 'auto' shrink-wrap (Header & Navigation) alongside 'full' and 'custom' D/T/M %.
+ * supporting 'auto' shrink-wrap alongside 'full' and 'custom' D/T/M %.
  *
  * @param {Object} attributes Block attributes.
  * @param {number} min        Minimum allowed percentage.
- * @return {Object} Width mode, class, and CSS custom properties.
+ * @return {Object} Width mode, class and CSS custom properties.
  */
 export function buildAutoWidthVars( attributes, min = 10 ) {
 	const mode = attributes.widthMode || 'auto';

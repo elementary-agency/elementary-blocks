@@ -1,0 +1,42 @@
+/**
+ * Elementary Blocks — Zero-CLS GPU Entrance Motion Engine.
+ * Loaded strictly on pages where at least one block enables an entrance animation.
+ * Honors prefers-reduced-motion and scripting-disabled environments automatically.
+ */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	[data-eb-motion]:not(.eb-editor-root):not(.is-eb-visible) {
+		opacity: 0;
+		will-change: opacity, transform;
+	}
+
+	[data-eb-motion="fade-up"]:not(.eb-editor-root):not(.is-eb-visible) {
+		transform: translate3d(0, 22px, 0);
+	}
+
+	[data-eb-motion="fade-down"]:not(.eb-editor-root):not(.is-eb-visible) {
+		transform: translate3d(0, -22px, 0);
+	}
+
+	[data-eb-motion="zoom-in"]:not(.eb-editor-root):not(.is-eb-visible) {
+		transform: scale3d(0.94, 0.94, 1);
+	}
+
+	[data-eb-motion="zoom-out"]:not(.eb-editor-root):not(.is-eb-visible) {
+		transform: scale3d(1.07, 1.07, 1);
+	}
+
+	[data-eb-motion]:not(.eb-editor-root).is-eb-visible:not(.is-eb-motion-complete) {
+		opacity: 1;
+		transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+		transition:
+			opacity var(--eb-motion-duration, 600ms) cubic-bezier(0.22, 1, 0.36, 1) var(--eb-motion-delay, 0ms),
+			transform var(--eb-motion-duration, 600ms) cubic-bezier(0.22, 1, 0.36, 1) var(--eb-motion-delay, 0ms);
+	}
+
+	[data-eb-motion]:not(.eb-editor-root).is-eb-visible.is-eb-motion-complete {
+		opacity: 1;
+		transform: none;
+		will-change: auto;
+	}
+}

@@ -2,16 +2,16 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/dynamic-image",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"title": "Elementary Dynamic Image",
 	"category": "elementary",
-	"description": "Display high-resolution dynamic images from custom post meta fields in Full Site Editing templates and Query Loops.",
+	"description": "Responsive FSE image frame supporting Media Library and custom post meta sources with per-device height modes, focal point, hover zoom, lightbox and entrance motion.",
 	"keywords": [
-		"dynamic",
 		"image",
+		"frame",
+		"dynamic",
 		"meta",
 		"custom field",
-		"catalog",
 		"elementary"
 	],
 	"textdomain": "elementary-blocks",
@@ -20,6 +20,42 @@
 		"postType"
 	],
 	"attributes": {
+		"sourceMode": {
+			"type": "string",
+			"default": ""
+		},
+		"mediaId": {
+			"type": "number",
+			"default": 0
+		},
+		"mediaUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"mediaAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"mediaCaption": {
+			"type": "string",
+			"default": ""
+		},
+		"metaKey": {
+			"type": "string",
+			"default": ""
+		},
+		"altFallback": {
+			"type": "string",
+			"default": ""
+		},
+		"imageSize": {
+			"type": "string",
+			"default": "full"
+		},
+		"loadingMode": {
+			"type": "string",
+			"default": "auto"
+		},
 		"widthDesktop": {
 			"type": "number",
 			"default": 100
@@ -32,30 +68,250 @@
 			"type": "number",
 			"default": 100
 		},
-		"metaKey": {
-			"type": "string",
-			"default": ""
+		"constrainMaxWidth": {
+			"type": "boolean",
+			"default": false
+		},
+		"maxWidthPx": {
+			"type": "number",
+			"default": 480
 		},
 		"aspectRatio": {
 			"type": "string",
 			"default": "auto"
 		},
+		"heightModeDesktop": {
+			"type": "string",
+			"default": ""
+		},
+		"heightModeTablet": {
+			"type": "string",
+			"default": ""
+		},
+		"heightModeMobile": {
+			"type": "string",
+			"default": ""
+		},
+		"aspectRatioDesktop": {
+			"type": "string",
+			"default": ""
+		},
+		"aspectRatioTablet": {
+			"type": "string",
+			"default": ""
+		},
+		"aspectRatioMobile": {
+			"type": "string",
+			"default": ""
+		},
+		"customHeightDesktop": {
+			"type": "number",
+			"default": 480
+		},
+		"customHeightUnitDesktop": {
+			"type": "string",
+			"default": "px"
+		},
+		"customHeightTablet": {
+			"type": "number",
+			"default": 380
+		},
+		"customHeightUnitTablet": {
+			"type": "string",
+			"default": "px"
+		},
+		"customHeightMobile": {
+			"type": "number",
+			"default": 280
+		},
+		"customHeightUnitMobile": {
+			"type": "string",
+			"default": "px"
+		},
+		"fillMinHeightDesktop": {
+			"type": "number",
+			"default": 320
+		},
+		"fillMinHeightTablet": {
+			"type": "number",
+			"default": 280
+		},
+		"fillMinHeightMobile": {
+			"type": "number",
+			"default": 240
+		},
 		"objectFit": {
 			"type": "string",
 			"default": "cover"
 		},
-		"imageSize": {
-			"type": "string",
-			"default": "full"
+		"focalPoint": {
+			"type": "object",
+			"default": {
+				"x": 0.5,
+				"y": 0.5
+			}
 		},
-		"loadingMode": {
+		"clickAction": {
 			"type": "string",
-			"default": "auto"
+			"default": "none"
+		},
+		"linkUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"linkNewTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"linkRel": {
+			"type": "string",
+			"default": ""
+		},
+		"linkAriaLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"captionSource": {
+			"type": "string",
+			"default": "none"
+		},
+		"captionCustomText": {
+			"type": "string",
+			"default": ""
+		},
+		"captionMetaKey": {
+			"type": "string",
+			"default": ""
+		},
+		"captionPlacement": {
+			"type": "string",
+			"default": "below"
+		},
+		"captionOverlayVisibility": {
+			"type": "string",
+			"default": "always"
+		},
+		"captionAlign": {
+			"type": "string",
+			"default": "left"
+		},
+		"captionFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"captionFontSize": {
+			"type": "string",
+			"default": ""
+		},
+		"captionFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"captionPaddingY": {
+			"type": "number",
+			"default": 10
+		},
+		"captionPaddingX": {
+			"type": "number",
+			"default": 14
+		},
+		"captionGap": {
+			"type": "number",
+			"default": 8
+		},
+		"captionTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"captionTextHoverColor": {
+			"type": "string",
+			"default": ""
+		},
+		"captionBgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"captionBgHoverColor": {
+			"type": "string",
+			"default": ""
+		},
+		"motionAnimation": {
+			"type": "string",
+			"default": "none"
+		},
+		"motionDuration": {
+			"type": "number",
+			"default": 600
+		},
+		"motionDelay": {
+			"type": "number",
+			"default": 0
+		},
+		"frameBgColor": {
+			"type": "string",
+			"default": "transparent"
+		},
+		"borderWidth": {
+			"type": "number",
+			"default": 0
+		},
+		"borderRadius": {
+			"type": "number",
+			"default": 0
+		},
+		"borderColor": {
+			"type": "string",
+			"default": "transparent"
+		},
+		"borderHoverColor": {
+			"type": "string",
+			"default": ""
+		},
+		"shadowPreset": {
+			"type": "string",
+			"default": "none"
+		},
+		"hoverShadowPreset": {
+			"type": "string",
+			"default": "none"
+		},
+		"enableHoverZoom": {
+			"type": "boolean",
+			"default": false
+		},
+		"hoverZoomScale": {
+			"type": "number",
+			"default": 1.06
+		},
+		"hoverDuration": {
+			"type": "number",
+			"default": 400
+		},
+		"enableHoverLift": {
+			"type": "boolean",
+			"default": false
+		},
+		"hoverLiftOffset": {
+			"type": "number",
+			"default": 4
+		},
+		"enableOverlay": {
+			"type": "boolean",
+			"default": false
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": "transparent"
+		},
+		"overlayHoverColor": {
+			"type": "string",
+			"default": "rgba(15, 23, 42, 0.28)"
 		}
 	},
 	"supports": {
 		"html": false,
 		"anchor": true,
+		"customClassName": true,
 		"align": [
 			"wide",
 			"full"
@@ -63,19 +319,7 @@
 		"spacing": {
 			"margin": true,
 			"padding": true
-		},
-		"__experimentalBorder": {
-			"color": true,
-			"radius": true,
-			"style": true,
-			"width": true,
-			"__experimentalDefaultControls": {
-				"color": true,
-				"radius": true,
-				"width": true
-			}
-		},
-		"shadow": true
+		}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

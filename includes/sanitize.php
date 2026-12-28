@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared server-side sanitization, validation, image LCP priority, and responsive width helpers.
+ * Shared server-side sanitization, validation, dynamic meta helpers, motion attributes, image LCP priority and responsive width helpers.
  *
  * @package ElementaryBlocks
  */
@@ -50,7 +50,7 @@ function elementary_blocks_clamp_int( $value, int $default, int $min, int $max )
 }
 
 /**
- * Validates an optional non-negative integer attribute (-1, null, or empty means unset).
+ * Validates an optional non-negative integer attribute (-1, null or empty means unset).
  *
  * @param mixed $value Raw attribute value.
  * @param int   $min   Minimum allowed integer (0 or greater).
@@ -112,7 +112,7 @@ function elementary_blocks_sanitize_enum( $value, array $allowed, string $defaul
 /**
  * Strictly validates CSS color values for inline custom properties and scoped CSS.
  *
- * Supports safe keywords, 3/6/4/8-digit hex, rgb/rgba, hsl/hsla, and recursive var(--token, fallback).
+ * Supports safe keywords, 3/6/4/8-digit hex, rgb/rgba, hsl/hsla and recursive var(--token, fallback).
  *
  * @param mixed  $color    Raw color input.
  * @param string $fallback Fallback value when invalid or empty.
@@ -367,7 +367,7 @@ function elementary_blocks_build_width_context( array $attributes, int $min = 10
 }
 
 /**
- * Builds responsive width context supporting 'auto' shrink-wrap (Header/Nav) alongside 'full' and 'custom' D/T/M %.
+ * Builds responsive width context supporting 'auto' shrink-wrap alongside 'full' and 'custom' D/T/M %.
  *
  * @param array<string, mixed> $attributes Block attributes.
  * @param int                  $min        Minimum percentage allowed.
@@ -415,7 +415,7 @@ function elementary_blocks_build_auto_width_context( array $attributes, int $min
 }
 
 /**
- * Resolves smart image loading, fetchpriority, and decoding attributes
+ * Resolves smart image loading, fetchpriority and decoding attributes
  * with Above-the-Fold Visible Slice protection to prevent LCP lazy-load penalties and bandwidth contention.
  *
  * @param mixed $raw_mode      Loading mode ('auto', 'lazy', 'eager').
@@ -455,4 +455,214 @@ function elementary_blocks_resolve_image_loading_attrs( $raw_mode, int $item_ind
 	return array(
 		'decoding' => 'async',
 	);
+}
+
+/**
+ * Maps a standardized Elementary shadow preset key ('none', 'sm', 'md', 'lg') to a safe CSS box-shadow value.
+ *
+ * @param mixed $preset Raw preset key.
+ * @return string
+ */
+function elementary_blocks_resolve_shadow_preset( $preset ): string {
+	$clean = elementary_blocks_sanitize_enum( $preset, array( 'none', 'sm', 'md', 'lg' ), 'none' );
+
+	switch ( $clean ) {
+		case 'sm':
+			return '0 2px 6px rgba(15, 23, 42, 0.07)';
+		case 'md':
+			return '0 10px 24px -4px rgba(15, 23, 42, 0.12)';
+		case 'lg':
+			return '0 20px 38px -8px rgba(15, 23, 42, 0.18)';
+		default:
+			return 'none';
+	}
+}
+
+/**
+ * Builds shared Entrance Motion attributes and CSS custom properties.
+ * Returns inactive context with zero frontend overhead when animation is 'none'.
+ *
+ * @param array<string, mixed> $attributes Block attributes.
+ * @return array{active: bool, animation: string, vars: array<string, string>, attrs: array<string, string>}
+ */
+function elementary_blocks_build_motion_context( array $attributes ): array {
+	$animation = elementary_blocks_sanitize_enum(
+		$attributes['motionAnimation'] ?? 'none',
+		array( 'none', 'fade-in', 'fade-up', 'fade-down', 'zoom-in', 'zoom-out' ),
+		'none'
+	);
+
+	if ( 'none' === $animation ) {
+		return array(
+			'active'    => false,
+			'animation' => 'none',
+			'vars'      => array(),
+			'attrs'     => array(),
+		);
+	}
+
+	$duration = elementary_blocks_clamp_int( $attributes['motionDuration'] ?? 600, 600, 150, 2000 );
+	$delay    = elementary_blocks_clamp_int( $attributes['motionDelay'] ?? 0, 0, 0, 3000 );
+
+	return array(
+		'active'    => true,
+		'animation' => $animation,
+		'vars'      => array(
+			'--eb-motion-duration' => $duration . 'ms',
+			'--eb-motion-delay'    => $delay . 'ms',
+		),
+		'attrs'     => array(
+			'data-eb-motion' => $animation,
+		),
+	);
+}
+
+/**
+ * Enqueues shared conditional Entrance Motion CSS and JS assets strictly when an animation is active.
+ */
+function elementary_blocks_enqueue_motion_assets(): void {
+	if ( wp_style_is( 'elementary-blocks-motion', 'registered' ) ) {
+		wp_enqueue_style( 'elementary-blocks-motion' );
+	}
+	if ( wp_script_is( 'elementary-blocks-motion', 'registered' ) ) {
+		wp_enqueue_script( 'elementary-blocks-motion' );
+	}
+}
+
+/**
+ * Retrieves a post record only if it is safe to display in the current request context.
+ * Blocks unauthorized access to private, draft or password-protected post meta.
+ *
+ * @param int $post_id Target post ID.
+ * @return WP_Post|null
+ */
+function elementary_blocks_get_viewable_post( int $post_id ): ?WP_Post {
+	if ( $post_id <= 0 ) {
+		return null;
+	}
+
+	$post = get_post( $post_id );
+	if ( ! ( $post instanceof WP_Post ) ) {
+		return null;
+	}
+
+	if ( ! is_post_type_viewable( $post->post_type ) ) {
+		return null;
+	}
+
+	if ( ! empty( $post->post_password ) && post_password_required( $post ) ) {
+		return null;
+	}
+
+	if ( 'publish' === $post->post_status ) {
+		return $post;
+	}
+
+	if ( is_user_logged_in() && current_user_can( 'read_post', $post->ID ) ) {
+		return $post;
+	}
+
+	return null;
+}
+
+/**
+ * Validates a public custom meta key and blocks protected internal keys (leading underscore or is_protected_meta).
+ *
+ * @param mixed  $raw_key   Raw meta key input.
+ * @param string $meta_type WordPress meta type ('post' or 'term').
+ * @return string Validated public meta key or empty string.
+ */
+function elementary_blocks_sanitize_public_meta_key( $raw_key, string $meta_type = 'post' ): string {
+	if ( ! is_string( $raw_key ) ) {
+		return '';
+	}
+
+	$key = trim( $raw_key );
+	if ( '' === $key || '_' === $key[0] ) {
+		return '';
+	}
+
+	if ( ! preg_match( '/^[a-zA-Z0-9][a-zA-Z0-9_:\-\.]*$/', $key ) ) {
+		return '';
+	}
+
+	if ( is_protected_meta( $key, $meta_type ) ) {
+		return '';
+	}
+
+	return $key;
+}
+
+/**
+ * Validates a safe frontend link URL supporting http, https, mailto, tel and relative paths.
+ *
+ * @param mixed $raw_url Raw URL string.
+ * @return string Sanitized URL or empty string.
+ */
+function elementary_blocks_sanitize_link_url( $raw_url ): string {
+	if ( ! is_string( $raw_url ) ) {
+		return '';
+	}
+
+	$trimmed = trim( $raw_url );
+	if ( '' === $trimmed ) {
+		return '';
+	}
+
+	return esc_url_raw( $trimmed, array( 'http', 'https', 'mailto', 'tel' ) );
+}
+
+/**
+ * Normalizes scalar or simple array custom field values (including common ACF and Meta Box array shapes) into a string.
+ *
+ * @param mixed $raw_value Raw meta value from get_post_meta() or get_term_meta().
+ * @return string
+ */
+function elementary_blocks_stringify_meta_value( $raw_value ): string {
+	if ( null === $raw_value || false === $raw_value ) {
+		return '';
+	}
+
+	if ( is_bool( $raw_value ) ) {
+		return $raw_value ? '1' : '';
+	}
+
+	if ( is_scalar( $raw_value ) ) {
+		return trim( (string) $raw_value );
+	}
+
+	if ( is_array( $raw_value ) ) {
+		foreach ( array( 'label', 'title', 'name', 'value', 'url' ) as $preferred_key ) {
+			if ( isset( $raw_value[ $preferred_key ] ) && is_scalar( $raw_value[ $preferred_key ] ) ) {
+				$candidate = trim( (string) $raw_value[ $preferred_key ] );
+				if ( '' !== $candidate ) {
+					return $candidate;
+				}
+			}
+		}
+
+		$parts = array();
+		foreach ( $raw_value as $item ) {
+			if ( is_scalar( $item ) ) {
+				$piece = trim( (string) $item );
+				if ( '' !== $piece ) {
+					$parts[] = $piece;
+				}
+			} elseif ( is_array( $item ) ) {
+				foreach ( array( 'label', 'title', 'name', 'value' ) as $nested_key ) {
+					if ( isset( $item[ $nested_key ] ) && is_scalar( $item[ $nested_key ] ) ) {
+						$piece = trim( (string) $item[ $nested_key ] );
+						if ( '' !== $piece ) {
+							$parts[] = $piece;
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		return implode( ', ', $parts );
+	}
+
+	return '';
 }

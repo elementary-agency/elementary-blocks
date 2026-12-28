@@ -5,7 +5,9 @@ const fs = require( 'fs' );
 const CANDIDATE_ENTRIES = {
 	'shared/swiper': 'src/shared/swiper.js',
 	'shared/lightbox': 'src/shared/lightbox.js',
+	'shared/motion': 'src/shared/motion.js',
 	'blocks/dynamic-image/index': 'src/blocks/dynamic-image/index.js',
+	'blocks/dynamic-text/index': 'src/blocks/dynamic-text/index.js',
 	'blocks/tabs/index': 'src/blocks/tabs/index.js',
 	'blocks/tabs/view': 'src/blocks/tabs/view.js',
 	'blocks/tab-item/index': 'src/blocks/tab-item/index.js',

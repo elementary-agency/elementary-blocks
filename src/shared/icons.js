@@ -226,6 +226,36 @@ export const BLOCK_ICONS = {
 			/>
 		</svg>
 	),
+	dynamicText: (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+			aria-hidden="true"
+		>
+			<rect
+				x="3.5"
+				y="4.5"
+				width="17"
+				height="15"
+				rx="2.5"
+				stroke="currentColor"
+				strokeWidth="1.6"
+			/>
+			<path
+				d="M7.25 9H13.25M10.25 9V15.5"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+			/>
+			<path
+				d="M15.25 11.75H17.25M14.25 15.25H17.25"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+			/>
+		</svg>
+	),
 	languageSwitcher: (
 		<svg
 			viewBox="0 0 24 24"
