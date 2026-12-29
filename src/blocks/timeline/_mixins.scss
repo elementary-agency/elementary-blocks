@@ -2,6 +2,7 @@
 	/* 1. Static Horizontal Grid Container (Zigzag / Top / Bottom) */
 	&:is(
 		.eb-timeline--#{$bp}-horizontal-zigzag,
+		.eb-timeline--#{$bp}-horizontal-zigzag-swipe,
 		.eb-timeline--#{$bp}-horizontal-top,
 		.eb-timeline--#{$bp}-horizontal-bottom
 	) {
@@ -19,7 +20,10 @@
 	}
 
 	/* 2. Horizontal CSS Scroll-Snap Swipe + Mandatory Peek */
-	&.eb-timeline--#{$bp}-horizontal-swipe {
+	&:is(
+		.eb-timeline--#{$bp}-horizontal-swipe,
+		.eb-timeline--#{$bp}-horizontal-zigzag-swipe
+	) {
 		.eb-timeline__viewport {
 			overflow-x: auto;
 			overflow-y: hidden;
@@ -112,6 +116,7 @@
 	/* 4. Horizontal Alternating (Zigzag) Row Placement */
 	&:is(
 		.eb-timeline--#{$bp}-horizontal-zigzag,
+		.eb-timeline--#{$bp}-horizontal-zigzag-swipe,
 		.eb-timeline--#{$bp}-horizontal-swipe.eb-timeline--swipe-cards-zigzag
 	) {
 		.eb-timeline__track {

@@ -19,56 +19,56 @@ define( 'ELEMENTARY_BLOCKS_OPTION_KEY', 'elementary_blocks_active_modules' );
 function elementary_blocks_get_modules(): array {
 	return array(
 		'gallery'           => array(
-			'title'       => __( 'Elementary Gallery', 'elementary-blocks' ),
+			'title'       => __( 'Gallery', 'elementary-blocks' ),
 			'slug'        => 'elementary/gallery',
 			'description' => __( 'Hybrid per-device Mosaic/Grid gallery and Swiper carousel with asymmetric carousel ratios, dynamic From Page sourcing, smart LCP priority and zero-dependency lightbox.', 'elementary-blocks' ),
 			'dirs'        => array( 'gallery' ),
 		),
 		'info-box'          => array(
-			'title'       => __( 'Elementary Info Box', 'elementary-blocks' ),
+			'title'       => __( 'Info Box', 'elementary-blocks' ),
 			'slug'        => 'elementary/info-box',
 			'description' => __( 'Flexible InnerBlocks card container with per-device CSS Grid and hybrid Swiper Carousel switching.', 'elementary-blocks' ),
 			'dirs'        => array( 'info-box-item', 'info-box' ),
 		),
 		'tabs'              => array(
-			'title'       => __( 'Elementary Tabs', 'elementary-blocks' ),
+			'title'       => __( 'Tabs', 'elementary-blocks' ),
 			'slug'        => 'elementary/tabs',
 			'description' => __( 'Unrestricted InnerBlocks content transforming between Horizontal Tabs, Vertical Tabs and Accordion per device.', 'elementary-blocks' ),
 			'dirs'        => array( 'tab-item', 'tabs' ),
 		),
 		'timeline'          => array(
-			'title'       => __( 'Elementary Timeline', 'elementary-blocks' ),
+			'title'       => __( 'Timeline', 'elementary-blocks' ),
 			'slug'        => 'elementary/timeline',
 			'description' => __( 'Zero-JS responsive InnerBlocks timeline transforming per device between Horizontal Zigzag, Single-Side Horizontal, CSS Scroll-Snap Swipe with mandatory peek and Vertical layouts.', 'elementary-blocks' ),
 			'dirs'        => array( 'timeline-item', 'timeline' ),
 		),
 		'marquee'           => array(
-			'title'       => __( 'Elementary Marquee', 'elementary-blocks' ),
+			'title'       => __( 'Marquee', 'elementary-blocks' ),
 			'slug'        => 'elementary/marquee',
 			'description' => __( 'Zero-JS CSS-animated infinite horizontal container for typographic slogans, announcement bars and grayscale client logo tickers.', 'elementary-blocks' ),
 			'dirs'        => array( 'marquee' ),
 		),
 		'form'              => array(
-			'title'        => __( 'Elementary Form', 'elementary-blocks' ),
+			'title'        => __( 'Form', 'elementary-blocks' ),
 			'slug'         => 'elementary/form',
 			'description'  => __( 'Visual FSE form styler for Contact Form 7 with WP Font Library typography, Turnstile cleanup and live state simulator.', 'elementary-blocks' ),
 			'dirs'         => array( 'form' ),
 			'requires_cf7' => true,
 		),
 		'dynamic-image'     => array(
-			'title'       => __( 'Elementary Dynamic Image', 'elementary-blocks' ),
+			'title'       => __( 'Dynamic Image', 'elementary-blocks' ),
 			'slug'        => 'elementary/dynamic-image',
 			'description' => __( 'Adjustable responsive image frame supporting Media Library and custom post meta sources with per-device height modes, focal point, hover zoom, lightbox and entrance motion.', 'elementary-blocks' ),
 			'dirs'        => array( 'dynamic-image' ),
 		),
 		'dynamic-text'      => array(
-			'title'       => __( 'Elementary Dynamic Text', 'elementary-blocks' ),
+			'title'       => __( 'Dynamic Text', 'elementary-blocks' ),
 			'slug'        => 'elementary/dynamic-text',
 			'description' => __( 'Theme-native FSE heading, text and button block supporting static copy, post meta, term meta and Query Loop shortcodes with conditional formatting and entrance motion.', 'elementary-blocks' ),
 			'dirs'        => array( 'dynamic-text' ),
 		),
 		'language-switcher' => array(
-			'title'       => __( 'Elementary Language Switcher', 'elementary-blocks' ),
+			'title'       => __( 'Language Switcher', 'elementary-blocks' ),
 			'slug'        => 'elementary/language-switcher',
 			'description' => __( 'Standalone FSE header and core/navigation language switcher with automatic URL slug detection, dropdown, button and inline modes, adaptive drawer colors and 62 local SVG flags.', 'elementary-blocks' ),
 			'dirs'        => array( 'language-switcher' ),
@@ -152,7 +152,7 @@ function elementary_blocks_register_category( $categories ): array {
 		array(
 			array(
 				'slug'  => 'elementary',
-				'title' => __( 'Elementary', 'elementary-blocks' ),
+				'title' => __( 'Elementary Blocks', 'elementary-blocks' ),
 			),
 		),
 		$categories

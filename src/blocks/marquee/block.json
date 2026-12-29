@@ -2,8 +2,8 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/marquee",
-	"version": "1.3.1",
-	"title": "Elementary Marquee",
+	"version": "1.3.2",
+	"title": "Marquee",
 	"category": "elementary",
 	"description": "Zero-JS CSS-animated infinite horizontal container for typographic slogans, announcement bars and client logo tickers.",
 	"keywords": [

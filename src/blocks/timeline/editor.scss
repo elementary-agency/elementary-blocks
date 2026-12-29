@@ -31,7 +31,10 @@
 
 	@include eb-timeline-apply-breakpoint( 'editor' );
 
-	&.eb-timeline--editor-horizontal-swipe .eb-timeline__viewport {
+	&:is(
+		.eb-timeline--editor-horizontal-swipe,
+		.eb-timeline--editor-horizontal-zigzag-swipe
+	) .eb-timeline__viewport {
 		scrollbar-width: thin;
 		padding-bottom: 12px;
 

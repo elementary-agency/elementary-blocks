@@ -58,38 +58,67 @@ add_action( 'admin_init', 'elementary_blocks_register_settings' );
 function elementary_blocks_resolve_admin_menu_position(): string {
 	global $menu;
 
-	$base_position = 58.91;
-
 	if ( is_array( $menu ) ) {
 		$spectra_slugs = array( 'spectra', 'spectra-blocks', 'uag', 'uag_settings' );
+		$spectra_key   = null;
 
 		foreach ( $menu as $pos_key => $menu_item ) {
 			if ( ! is_array( $menu_item ) || empty( $menu_item[2] ) || ! is_string( $menu_item[2] ) ) {
 				continue;
 			}
-
 			$slug = $menu_item[2];
 			if ( in_array( $slug, $spectra_slugs, true ) || 0 === strpos( $slug, 'spectra-' ) ) {
-				if ( is_numeric( $pos_key ) ) {
-					$base_position = floatval( $pos_key ) + 0.11;
-					break;
+				$spectra_key = (string) $pos_key;
+				break;
+			}
+		}
+
+		// Spectra aktifse hemen ustune yerles (separator2 boslugundan uzak).
+		if ( null !== $spectra_key && is_numeric( $spectra_key ) ) {
+			$candidates = array();
+			if ( false !== strpos( $spectra_key, '.' ) ) {
+				$parts   = explode( '.', $spectra_key, 2 );
+				$dec_int = intval( $parts[1] );
+				for ( $d = $dec_int - 1; $d >= 1; $d-- ) {
+					$candidates[] = $parts[0] . '.' . $d;
+				}
+				$candidates[] = $parts[0];
+			}
+			$prev_int = intval( $spectra_key ) - 1;
+			if ( $prev_int >= 25 ) {
+				for ( $i = 99; $i >= 11; $i-- ) {
+					$candidates[] = $prev_int . '.' . $i;
+				}
+			}
+
+			foreach ( $candidates as $cand ) {
+				if ( isset( $menu[ $cand ] ) || strnatcasecmp( $cand, $spectra_key ) >= 0 ) {
+					continue;
+				}
+				$has_between = false;
+				foreach ( array_keys( $menu ) as $existing_key ) {
+					$ek = (string) $existing_key;
+					if ( strnatcasecmp( $cand, $ek ) < 0 && strnatcasecmp( $ek, $spectra_key ) < 0 ) {
+						$has_between = true;
+						break;
+					}
+				}
+				if ( ! $has_between ) {
+					return $cand;
 				}
 			}
 		}
 
-		$offset   = 0;
-		$attempts = 0;
-		while ( $attempts < 50 ) {
-			$candidate = number_format( $base_position + ( $offset * 0.01 ), 2, '.', '' );
-			if ( ! isset( $menu[ $candidate ] ) ) {
-				return $candidate;
+		// Spectra yoksa Appearance (60) hemen altina, Plugins (65) ustune yerles.
+		for ( $i = 11; $i <= 89; $i++ ) {
+			$cand = '60.' . $i;
+			if ( ! isset( $menu[ $cand ] ) ) {
+				return $cand;
 			}
-			++$offset;
-			++$attempts;
 		}
 	}
 
-	return number_format( $base_position, 2, '.', '' );
+	return '60.11';
 }
 
 /**
@@ -116,7 +145,7 @@ function elementary_blocks_get_admin_menu_icon(): string {
 function elementary_blocks_add_settings_page(): void {
 	add_menu_page(
 		__( 'Elementary Blocks', 'elementary-blocks' ),
-		__( 'Elementary Blocks', 'elementary-blocks' ),
+		__( 'Blocks', 'elementary-blocks' ),
 		'manage_options',
 		'elementary-blocks',
 		'elementary_blocks_render_settings_page',
@@ -124,7 +153,7 @@ function elementary_blocks_add_settings_page(): void {
 		elementary_blocks_resolve_admin_menu_position()
 	);
 }
-add_action( 'admin_menu', 'elementary_blocks_add_settings_page', 99 );
+add_action( 'admin_menu', 'elementary_blocks_add_settings_page', 999 );
 
 /**
  * Adds a quick "Settings" link on the WordPress Plugins list screen.

@@ -48,6 +48,7 @@ if ( ! function_exists( 'elementary_blocks_render_timeline' ) ) {
 
 		$allowed_modes = array(
 			'horizontal-zigzag',
+			'horizontal-zigzag-swipe',
 			'horizontal-top',
 			'horizontal-bottom',
 			'horizontal-swipe',

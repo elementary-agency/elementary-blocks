@@ -652,7 +652,17 @@ export default function Edit( { attributes, setAttributes, context } ) {
 					{ prefixNode }
 					<RichText
 						tagName="span"
+						identifier="staticText"
 						className="eb-dyntext__value"
+						style={ {
+							display: 'inline-block',
+							minWidth: '1ch',
+							maxWidth: '100%',
+							pointerEvents: 'auto',
+							userSelect: 'text',
+							WebkitUserSelect: 'text',
+							cursor: 'text',
+						} }
 						value={ staticText }
 						onChange={ ( val ) =>
 							setAttributes( { staticText: val } )
@@ -2050,7 +2060,44 @@ export default function Edit( { attributes, setAttributes, context } ) {
 				</PanelBody>
 			</InspectorControls>
 
-			<RootTag { ...blockProps }>
+			<RootTag
+				{ ...blockProps }
+				onClick={ ( event ) => {
+					if ( sourceMode !== 'static' ) {
+						return;
+					}
+					if ( event.target?.closest?.( '[contenteditable="true"]' ) ) {
+						return;
+					}
+					const editable = event.currentTarget?.querySelector?.(
+						'.eb-dyntext__value[contenteditable="true"]'
+					);
+					if ( editable ) {
+						editable.focus();
+					}
+				} }
+				onPasteCapture={ ( event ) => {
+					if ( sourceMode !== 'static' ) {
+						return;
+					}
+					if ( event.target?.closest?.( '[contenteditable="true"]' ) ) {
+						return;
+					}
+					const pasted = event.clipboardData?.getData( 'text/plain' );
+					if ( pasted ) {
+						event.preventDefault();
+						event.stopPropagation();
+						const escaped = pasted
+							.replace( /&/g, '&amp;' )
+							.replace( /</g, '&lt;' )
+							.replace( />/g, '&gt;' )
+							.replace( /\r?\n/g, '<br>' );
+						setAttributes( {
+							staticText: ( staticText || '' ) + escaped,
+						} );
+					}
+				} }
+			>
 				{ role === 'button' ? (
 					<span className="eb-dyntext__btn wp-element-button">
 						{ renderInnerContent() }

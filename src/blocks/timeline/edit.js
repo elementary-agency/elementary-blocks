@@ -77,6 +77,13 @@ const MODE_OPTIONS = [
 	},
 	{
 		label: __(
+			'Horizontal Zigzag Swipe (Scroll Snap + Peek)',
+			'elementary-blocks'
+		),
+		value: 'horizontal-zigzag-swipe',
+	},
+	{
+		label: __(
 			'Horizontal Single Side (Cards Above Line)',
 			'elementary-blocks'
 		),
@@ -114,6 +121,7 @@ const MODE_OPTIONS = [
 
 const MODE_SHORT_LABELS = {
 	'horizontal-zigzag': 'H-Zigzag',
+	'horizontal-zigzag-swipe': 'H-Zigzag-Swipe',
 	'horizontal-top': 'H-Top',
 	'horizontal-bottom': 'H-Bottom',
 	'horizontal-swipe': 'H-Swipe',
@@ -223,7 +231,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			? effModeT
 			: effModeD;
 
+	const isSwipeMode = ( m ) =>
+		m === 'horizontal-swipe' || m === 'horizontal-zigzag-swipe';
+
 	const anySwipeEnabled =
+		isSwipeMode( effModeD ) ||
+		isSwipeMode( effModeT ) ||
+		isSwipeMode( effModeM );
+
+	const anySingleSideSwipe =
 		effModeD === 'horizontal-swipe' ||
 		effModeT === 'horizontal-swipe' ||
 		effModeM === 'horizontal-swipe';
@@ -232,7 +248,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		effModeD === 'horizontal-zigzag' ||
 		effModeT === 'horizontal-zigzag' ||
 		effModeM === 'horizontal-zigzag' ||
-		( anySwipeEnabled && swipeCardPlacement === 'zigzag' );
+		effModeD === 'horizontal-zigzag-swipe' ||
+		effModeT === 'horizontal-zigzag-swipe' ||
+		effModeM === 'horizontal-zigzag-swipe' ||
+		( anySingleSideSwipe && swipeCardPlacement === 'zigzag' );
 
 	const anyVerticalEnabled =
 		effModeD.startsWith( 'vertical-' ) ||
@@ -543,7 +562,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'Horizontal Swipe & Peek',
 							'elementary-blocks'
 						) }
-						initialOpen={ activeMode === 'horizontal-swipe' }
+						initialOpen={ isSwipeMode( activeMode ) }
 					>
 						<RangeControl
 							label={
@@ -598,6 +617,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							/>
 						</div>
 
+{ anySingleSideSwipe && activeMode !== 'horizontal-zigzag-swipe' && (
 						<div style={ { marginTop: '14px' } }>
 							<SelectControl
 								label={ __(
@@ -635,6 +655,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								__next40pxDefaultSize={ true }
 							/>
 						</div>
+						) }
 
 						<div style={ { marginTop: '14px' } }>
 							<SelectControl

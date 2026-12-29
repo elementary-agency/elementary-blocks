@@ -2,8 +2,8 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/gallery",
-	"version": "1.3.1",
-	"title": "Elementary Gallery",
+	"version": "1.3.2",
+	"title": "Gallery",
 	"category": "elementary",
 	"description": "Hybrid per-device Mosaic/Grid gallery and Swiper carousel with asymmetric carousel ratios, dynamic From Page sourcing, smart LCP priority and zero-dependency lightbox.",
 	"keywords": [

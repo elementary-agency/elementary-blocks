@@ -8,7 +8,7 @@ const SVG_BASE = {
 
 const STROKE_BASE = {
 	fill: 'none',
-	stroke: 'currentColor',
+	stroke: '#6431f6',
 	strokeWidth: '1.5',
 	strokeLinecap: 'round',
 	strokeLinejoin: 'round',
@@ -195,9 +195,9 @@ export const BLOCK_ICONS = {
 	),
 	globe: (
 		<svg { ...SVG_BASE } focusable="false">
-			<circle { ...STROKE_BASE } cx="12" cy="12" r="8.5" />
-			<path { ...STROKE_BASE } d="M3.75 12H20.25" />
-			<ellipse { ...STROKE_BASE } cx="12" cy="12" rx="3.6" ry="8.5" />
+			<circle { ...STROKE_BASE } stroke="currentColor" cx="12" cy="12" r="8.5" />
+			<path { ...STROKE_BASE } stroke="currentColor" d="M3.75 12H20.25" />
+			<ellipse { ...STROKE_BASE } stroke="currentColor" cx="12" cy="12" rx="3.6" ry="8.5" />
 		</svg>
 	),
 };
