@@ -88,6 +88,53 @@
 	}
 }
 
+@mixin eb-gallery-carousel-framing( $fixed-class, $alt-fixed-class ) {
+	&:not(.eb-gallery--asym) {
+		&.#{$fixed-class} {
+			.eb-gallery-card__media {
+				aspect-ratio: var(--eb-gal-ratio, auto);
+			}
+			.eb-gallery-card__image {
+				height: 100% !important;
+				object-fit: var(--eb-gal-object-fit, cover);
+			}
+		}
+	}
+
+	&.eb-gallery--asym {
+		.eb-gallery-track,
+		.eb-gallery-viewport.swiper-initialized .swiper-wrapper {
+			align-items: var(--eb-gal-asym-align, center);
+		}
+
+		.eb-gallery-item,
+		.eb-gallery-viewport.swiper-initialized .swiper-slide,
+		.eb-gallery-card {
+			height: auto !important;
+		}
+
+		&.#{$fixed-class} .eb-gallery-item--odd {
+			.eb-gallery-card__media {
+				aspect-ratio: var(--eb-gal-ratio, auto);
+			}
+			.eb-gallery-card__image {
+				height: 100% !important;
+				object-fit: var(--eb-gal-object-fit, cover);
+			}
+		}
+
+		&.#{$alt-fixed-class} .eb-gallery-item--even {
+			.eb-gallery-card__media {
+				aspect-ratio: var(--eb-gal-ratio-alt, auto);
+			}
+			.eb-gallery-card__image {
+				height: 100% !important;
+				object-fit: var(--eb-gal-object-fit, cover);
+			}
+		}
+	}
+}
+
 .wp-block-elementary-gallery.eb-gallery {
 	@include eb-responsive-width-vars;
 
@@ -192,6 +239,8 @@
 		width: 100%;
 		min-width: 0;
 		overflow: hidden;
+		isolation: isolate;
+		transform: translateZ(0);
 		border-radius: var(--eb-gal-image-radius, 8px);
 	}
 
@@ -276,6 +325,7 @@
 			--eb-gal-spv: var(--eb-gal-spv-desktop, 3);
 			--eb-gal-gap: var(--eb-gal-gap-desktop, 24px);
 			--eb-gal-ratio: var(--eb-gal-ratio-desktop, auto);
+			--eb-gal-ratio-alt: var(--eb-gal-ratio-alt-desktop, auto);
 			--eb-gal-stage-pad: var(--eb-gal-stage-pad-desktop, 0px);
 			--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-desktop, 0px);
 			--eb-gal-arrow-size: var(--eb-gal-arrow-size-desktop, 44px);
@@ -300,16 +350,10 @@
 					var(--eb-gal-spv-desktop, 3),
 					var(--eb-gal-gap-desktop, 24px)
 				);
-
-				&.eb-gallery--fixed-d {
-					.eb-gallery-card__media {
-						aspect-ratio: var(--eb-gal-ratio, auto);
-					}
-					.eb-gallery-card__image {
-						height: 100% !important;
-						object-fit: var(--eb-gal-object-fit, cover);
-					}
-				}
+				@include eb-gallery-carousel-framing(
+					'eb-gallery--fixed-d',
+					'eb-gallery--alt-fixed-d'
+				);
 			}
 
 			&.eb-gallery--hide-arrows-d .eb-gallery-arrow {
@@ -325,6 +369,7 @@
 			--eb-gal-spv: var(--eb-gal-spv-tablet, 2);
 			--eb-gal-gap: var(--eb-gal-gap-tablet, 16px);
 			--eb-gal-ratio: var(--eb-gal-ratio-tablet, auto);
+			--eb-gal-ratio-alt: var(--eb-gal-ratio-alt-tablet, auto);
 			--eb-gal-stage-pad: var(--eb-gal-stage-pad-tablet, 0px);
 			--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-tablet, 12px);
 			--eb-gal-arrow-size: var(--eb-gal-arrow-size-tablet, 40px);
@@ -349,16 +394,10 @@
 					var(--eb-gal-spv-tablet, 2),
 					var(--eb-gal-gap-tablet, 16px)
 				);
-
-				&.eb-gallery--fixed-t {
-					.eb-gallery-card__media {
-						aspect-ratio: var(--eb-gal-ratio, auto);
-					}
-					.eb-gallery-card__image {
-						height: 100% !important;
-						object-fit: var(--eb-gal-object-fit, cover);
-					}
-				}
+				@include eb-gallery-carousel-framing(
+					'eb-gallery--fixed-t',
+					'eb-gallery--alt-fixed-t'
+				);
 			}
 
 			&.eb-gallery--hide-arrows-t .eb-gallery-arrow {
@@ -374,6 +413,7 @@
 			--eb-gal-spv: var(--eb-gal-spv-mobile, 1);
 			--eb-gal-gap: var(--eb-gal-gap-mobile, 12px);
 			--eb-gal-ratio: var(--eb-gal-ratio-mobile, auto);
+			--eb-gal-ratio-alt: var(--eb-gal-ratio-alt-mobile, auto);
 			--eb-gal-stage-pad: var(--eb-gal-stage-pad-mobile, 0px);
 			--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-mobile, 8px);
 			--eb-gal-arrow-size: var(--eb-gal-arrow-size-mobile, 36px);
@@ -398,16 +438,10 @@
 					var(--eb-gal-spv-mobile, 1),
 					var(--eb-gal-gap-mobile, 12px)
 				);
-
-				&.eb-gallery--fixed-m {
-					.eb-gallery-card__media {
-						aspect-ratio: var(--eb-gal-ratio, auto);
-					}
-					.eb-gallery-card__image {
-						height: 100% !important;
-						object-fit: var(--eb-gal-object-fit, cover);
-					}
-				}
+				@include eb-gallery-carousel-framing(
+					'eb-gallery--fixed-m',
+					'eb-gallery--alt-fixed-m'
+				);
 			}
 
 			&.eb-gallery--hide-arrows-m .eb-gallery-arrow {

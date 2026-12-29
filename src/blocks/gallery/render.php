@@ -1,8 +1,9 @@
 <?php
 /**
  * Server-side dynamic renderer for Elementary Gallery (elementary/gallery).
- * Supports per-device hybrid Gallery (Mosaic/Grid) & Carousel modes, Smart LCP Visible Slice priority,
- * Conditional Lightbox, Responsive Container Width, Card frames, Titles, Item Links, and From Page sourcing.
+ * Supports per-device hybrid Gallery (Mosaic/Grid) & Carousel modes, Asymmetric Carousel ratios,
+ * Smart LCP Visible Slice priority, Conditional Lightbox, Responsive Container Width, Card frames,
+ * Titles, Item Links, and From Page sourcing.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Block default content.
@@ -206,11 +207,12 @@ if ( ! function_exists( 'elementary_blocks_render_gallery' ) ) {
 		$mode_tablet  = elementary_blocks_sanitize_enum( $attributes['modeTablet'] ?? 'gallery', $valid_modes, 'gallery' );
 		$mode_mobile  = elementary_blocks_sanitize_enum( $attributes['modeMobile'] ?? 'carousel', $valid_modes, 'carousel' );
 
-		$needs_carousel = (
+		$needs_carousel      = (
 			'carousel' === $mode_desktop ||
 			'carousel' === $mode_tablet ||
 			'carousel' === $mode_mobile
 		);
+		$asymmetric_carousel = $needs_carousel && ! empty( $attributes['asymmetricCarousel'] );
 
 		$image_source = elementary_blocks_sanitize_enum( $attributes['imageSource'] ?? 'manual', array( 'manual', 'from_page' ), 'manual' );
 
@@ -313,13 +315,11 @@ if ( ! function_exists( 'elementary_blocks_render_gallery' ) ) {
 			);
 
 			if ( $attachment_id > 0 ) {
-				$img_attrs = array_merge(
-					array(
-						'class'     => 'eb-gallery-card__image',
-						'draggable' => 'false',
-					),
-					$loading_attrs
+				$img_attrs = array(
+					'class'     => 'eb-gallery-card__image',
+					'draggable' => 'false',
 				);
+				$img_attrs = array_merge( $img_attrs, $loading_attrs );
 
 				$img_html = wp_get_attachment_image(
 					$attachment_id,
@@ -419,7 +419,12 @@ if ( ! function_exists( 'elementary_blocks_render_gallery' ) ) {
 					$card_markup = '<div class="eb-gallery-card">' . $card_inner . '</div>';
 				}
 
-				$item_markups[] = '<div class="' . esc_attr( $item_class_attr ) . '">' . $card_markup . '</div>';
+				$parity_class = '';
+				if ( $asymmetric_carousel ) {
+					$parity_class = ( 1 === ( $valid_index % 2 ) ) ? ' eb-gallery-item--odd' : ' eb-gallery-item--even';
+				}
+
+				$item_markups[] = '<div class="' . esc_attr( $item_class_attr . $parity_class ) . '">' . $card_markup . '</div>';
 			}
 		}
 
@@ -509,6 +514,28 @@ if ( ! function_exists( 'elementary_blocks_render_gallery' ) ) {
 				'--eb-gal-zoom-duration'           => $zoom_duration . 'ms',
 			)
 		);
+
+		if ( $asymmetric_carousel ) {
+			$alt_ratio_desktop = elementary_blocks_sanitize_enum( $attributes['secondaryAspectRatioDesktop'] ?? '1:1', $allowed_ratios, '1:1' );
+			$alt_ratio_tablet  = elementary_blocks_sanitize_enum( $attributes['secondaryAspectRatioTablet'] ?? '1:1', $allowed_ratios, '1:1' );
+			$alt_ratio_mobile  = elementary_blocks_sanitize_enum( $attributes['secondaryAspectRatioMobile'] ?? '1:1', $allowed_ratios, '1:1' );
+			$asym_align_raw    = elementary_blocks_sanitize_enum( $attributes['asymmetricAlign'] ?? 'center', array( 'top', 'center', 'bottom' ), 'center' );
+			$asym_align_map    = array(
+				'top'    => 'flex-start',
+				'center' => 'center',
+				'bottom' => 'flex-end',
+			);
+
+			$classes[] = 'eb-gallery--asym';
+			$classes[] = ( 'original' === $alt_ratio_desktop ) ? 'eb-gallery--alt-mosaic-d' : 'eb-gallery--alt-fixed-d';
+			$classes[] = ( 'original' === $alt_ratio_tablet ) ? 'eb-gallery--alt-mosaic-t' : 'eb-gallery--alt-fixed-t';
+			$classes[] = ( 'original' === $alt_ratio_mobile ) ? 'eb-gallery--alt-mosaic-m' : 'eb-gallery--alt-fixed-m';
+
+			$style_vars['--eb-gal-ratio-alt-desktop'] = $ratio_to_css( $alt_ratio_desktop );
+			$style_vars['--eb-gal-ratio-alt-tablet']  = $ratio_to_css( $alt_ratio_tablet );
+			$style_vars['--eb-gal-ratio-alt-mobile']  = $ratio_to_css( $alt_ratio_mobile );
+			$style_vars['--eb-gal-asym-align']        = $asym_align_map[ $asym_align_raw ];
+		}
 
 		if ( $enable_lightbox ) {
 			wp_enqueue_style( 'elementary-blocks-lightbox' );

@@ -1,0 +1,273 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "elementary/timeline",
+	"version": "1.3.0",
+	"title": "Elementary Timeline",
+	"category": "elementary",
+	"description": "Zero-JS responsive InnerBlocks timeline transforming per device between Horizontal Zigzag, Single-Side Horizontal, CSS Scroll-Snap Swipe with mandatory peek and Vertical layouts.",
+	"keywords": [
+		"timeline",
+		"roadmap",
+		"schedule",
+		"history",
+		"steps",
+		"events",
+		"elementary"
+	],
+	"textdomain": "elementary-blocks",
+	"providesContext": {
+		"elementary/timelineMarkerStyle": "markerStyle"
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"anchor": true,
+		"customClassName": true,
+		"html": false
+	},
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "wide"
+		},
+		"widthDesktop": {
+			"type": "number",
+			"default": 100
+		},
+		"widthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"widthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"modeDesktop": {
+			"type": "string",
+			"default": "horizontal-zigzag"
+		},
+		"modeTablet": {
+			"type": "string",
+			"default": "vertical-left"
+		},
+		"modeMobile": {
+			"type": "string",
+			"default": "vertical-left"
+		},
+		"zigzagSpan": {
+			"type": "string",
+			"default": "column"
+		},
+		"swipeColumnsDesktop": {
+			"type": "number",
+			"default": 3
+		},
+		"swipeColumnsTablet": {
+			"type": "number",
+			"default": 2
+		},
+		"swipeColumnsMobile": {
+			"type": "number",
+			"default": 1
+		},
+		"swipePeekDesktop": {
+			"type": "number",
+			"default": 14
+		},
+		"swipePeekTablet": {
+			"type": "number",
+			"default": 16
+		},
+		"swipePeekMobile": {
+			"type": "number",
+			"default": 18
+		},
+		"swipeCardPlacement": {
+			"type": "string",
+			"default": "bottom"
+		},
+		"swipeSnapAlign": {
+			"type": "string",
+			"default": "start"
+		},
+		"swipeShowScrollbar": {
+			"type": "boolean",
+			"default": false
+		},
+		"gapDesktop": {
+			"type": "number",
+			"default": 24
+		},
+		"gapTablet": {
+			"type": "number",
+			"default": 20
+		},
+		"gapMobile": {
+			"type": "number",
+			"default": 16
+		},
+		"stemGapDesktop": {
+			"type": "number",
+			"default": 22
+		},
+		"stemGapTablet": {
+			"type": "number",
+			"default": 18
+		},
+		"stemGapMobile": {
+			"type": "number",
+			"default": 16
+		},
+		"lineCap": {
+			"type": "string",
+			"default": "full"
+		},
+		"lineStyle": {
+			"type": "string",
+			"default": "solid"
+		},
+		"lineWidth": {
+			"type": "number",
+			"default": 2
+		},
+		"lineColor": {
+			"type": "string",
+			"default": "#CBD5E1"
+		},
+		"showConnectorStem": {
+			"type": "boolean",
+			"default": false
+		},
+		"markerStyle": {
+			"type": "string",
+			"default": "dot"
+		},
+		"dotSizeDesktop": {
+			"type": "number",
+			"default": 18
+		},
+		"dotSizeTablet": {
+			"type": "number",
+			"default": 16
+		},
+		"dotSizeMobile": {
+			"type": "number",
+			"default": 16
+		},
+		"dotBgColor": {
+			"type": "string",
+			"default": "#111827"
+		},
+		"dotTextColor": {
+			"type": "string",
+			"default": "#FFFFFF"
+		},
+		"dotBorderWidth": {
+			"type": "number",
+			"default": 3
+		},
+		"dotBorderColor": {
+			"type": "string",
+			"default": "#FFFFFF"
+		},
+		"dotRingSize": {
+			"type": "number",
+			"default": 0
+		},
+		"dotRingColor": {
+			"type": "string",
+			"default": "rgba(17, 24, 39, 0.12)"
+		},
+		"verticalDotOffset": {
+			"type": "number",
+			"default": 6
+		},
+		"cardSurface": {
+			"type": "string",
+			"default": "framed"
+		},
+		"cardTextAlign": {
+			"type": "string",
+			"default": "left"
+		},
+		"cardContentGap": {
+			"type": "number",
+			"default": 10
+		},
+		"cardPaddingDesktop": {
+			"type": "number",
+			"default": 22
+		},
+		"cardPaddingTablet": {
+			"type": "number",
+			"default": 18
+		},
+		"cardPaddingMobile": {
+			"type": "number",
+			"default": 16
+		},
+		"cardBgColor": {
+			"type": "string",
+			"default": "#FFFFFF"
+		},
+		"cardBgHoverColor": {
+			"type": "string",
+			"default": ""
+		},
+		"cardBorderColor": {
+			"type": "string",
+			"default": "#E5E7EB"
+		},
+		"cardBorderHoverColor": {
+			"type": "string",
+			"default": "#111827"
+		},
+		"cardBorderWidth": {
+			"type": "number",
+			"default": 1
+		},
+		"cardBorderRadius": {
+			"type": "number",
+			"default": 14
+		},
+		"cardShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"cardHoverShadow": {
+			"type": "string",
+			"default": "sm"
+		},
+		"enableHoverLift": {
+			"type": "boolean",
+			"default": false
+		},
+		"hoverLiftOffset": {
+			"type": "number",
+			"default": 3
+		},
+		"motionAnimation": {
+			"type": "string",
+			"default": "none"
+		},
+		"motionDuration": {
+			"type": "number",
+			"default": 600
+		},
+		"motionDelay": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

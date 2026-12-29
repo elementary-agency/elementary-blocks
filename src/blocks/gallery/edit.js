@@ -50,6 +50,12 @@ const RATIO_OPTIONS = [
 
 const ALLOWED_RATIO_VALUES = RATIO_OPTIONS.map( ( r ) => r.value );
 
+const ASYM_ALIGN_MAP = {
+	top: 'flex-start',
+	center: 'center',
+	bottom: 'flex-end',
+};
+
 function normalizeAnchorInput( raw ) {
 	if ( typeof raw !== 'string' ) {
 		return '';
@@ -134,6 +140,11 @@ export default function Edit( { attributes, setAttributes } ) {
 		aspectRatioDesktop,
 		aspectRatioTablet,
 		aspectRatioMobile,
+		asymmetricCarousel,
+		secondaryAspectRatioDesktop,
+		secondaryAspectRatioTablet,
+		secondaryAspectRatioMobile,
+		asymmetricAlign,
 		objectFit,
 		columnsDesktop,
 		columnsTablet,
@@ -309,9 +320,18 @@ export default function Edit( { attributes, setAttributes } ) {
 			? aspectRatio
 			: 'original';
 
+	const resolveSecondaryRatio = ( rawVal ) =>
+		rawVal && ALLOWED_RATIO_VALUES.includes( rawVal ) ? rawVal : '1:1';
+
 	const ratioDesktop = resolveDeviceRatio( aspectRatioDesktop );
 	const ratioTablet = resolveDeviceRatio( aspectRatioTablet );
 	const ratioMobile = resolveDeviceRatio( aspectRatioMobile );
+
+	const altRatioDesktop = resolveSecondaryRatio(
+		secondaryAspectRatioDesktop
+	);
+	const altRatioTablet = resolveSecondaryRatio( secondaryAspectRatioTablet );
+	const altRatioMobile = resolveSecondaryRatio( secondaryAspectRatioMobile );
 
 	const activeRatio =
 		activeDevice === 'Mobile'
@@ -320,9 +340,22 @@ export default function Edit( { attributes, setAttributes } ) {
 			? ratioTablet
 			: ratioDesktop;
 
+	const activeAltRatio =
+		activeDevice === 'Mobile'
+			? altRatioMobile
+			: activeDevice === 'Tablet'
+			? altRatioTablet
+			: altRatioDesktop;
+
 	const setActiveDeviceRatio = ( nextVal ) => {
 		setAttributes( {
 			[ `aspectRatio${ activeDevice }` ]: nextVal,
+		} );
+	};
+
+	const setActiveDeviceAltRatio = ( nextVal ) => {
+		setAttributes( {
+			[ `secondaryAspectRatio${ activeDevice }` ]: nextVal,
 		} );
 	};
 
@@ -351,6 +384,8 @@ export default function Edit( { attributes, setAttributes } ) {
 		effectiveModeD === 'carousel' ||
 		effectiveModeT === 'carousel' ||
 		effectiveModeM === 'carousel';
+
+	const isActiveAsym = isActiveCarousel && Boolean( asymmetricCarousel );
 
 	const activeSpv =
 		activeDevice === 'Mobile'
@@ -535,6 +570,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	const effectiveStroke = arrowIconStrokeWidth ?? 2;
 	const effectiveLoading = loadingMode || 'auto';
+	const asymAlignCss = ASYM_ALIGN_MAP[ asymmetricAlign ] || 'center';
 
 	const styleVars = {
 		...widthVars,
@@ -550,6 +586,10 @@ export default function Edit( { attributes, setAttributes } ) {
 		'--eb-gal-ratio-desktop': ratioToCss( ratioDesktop ),
 		'--eb-gal-ratio-tablet': ratioToCss( ratioTablet ),
 		'--eb-gal-ratio-mobile': ratioToCss( ratioMobile ),
+		'--eb-gal-ratio-alt-desktop': ratioToCss( altRatioDesktop ),
+		'--eb-gal-ratio-alt-tablet': ratioToCss( altRatioTablet ),
+		'--eb-gal-ratio-alt-mobile': ratioToCss( altRatioMobile ),
+		'--eb-gal-asym-align': asymAlignCss,
 		'--eb-gal-object-fit': objectFit || 'cover',
 		'--eb-gal-image-radius': `${ imageBorderRadius ?? 8 }px`,
 		'--eb-gal-card-padding': `${ cardPadding ?? 0 }px`,
@@ -628,6 +668,10 @@ export default function Edit( { attributes, setAttributes } ) {
 			? 'eb-gallery--mosaic-m'
 			: 'eb-gallery--fixed-m',
 		activeRatio !== 'original' ? 'eb-gallery--editor-has-ratio' : '',
+		isActiveAsym ? 'eb-gallery--editor-asym' : '',
+		isActiveAsym && activeAltRatio !== 'original'
+			? 'eb-gallery--editor-has-alt-ratio'
+			: '',
 		enableHoverZoom ? 'eb-gallery--hover-zoom' : '',
 		enableImageShadow ? 'eb-gallery--image-shadow' : '',
 	]
@@ -674,7 +718,15 @@ export default function Edit( { attributes, setAttributes } ) {
 	const anyFixedRatio =
 		ratioDesktop !== 'original' ||
 		ratioTablet !== 'original' ||
-		ratioMobile !== 'original';
+		ratioMobile !== 'original' ||
+		( Boolean( asymmetricCarousel ) &&
+			anyCarouselEnabled &&
+			( ( effectiveModeD === 'carousel' &&
+				altRatioDesktop !== 'original' ) ||
+				( effectiveModeT === 'carousel' &&
+					altRatioTablet !== 'original' ) ||
+				( effectiveModeM === 'carousel' &&
+					altRatioMobile !== 'original' ) ) );
 
 	const carouselLabel = __( 'Carousel', 'elementary-blocks' );
 	const galleryLabel = __( 'Gallery', 'elementary-blocks' );
@@ -1163,13 +1215,60 @@ export default function Edit( { attributes, setAttributes } ) {
 
 					<hr className="eb-divider" />
 
+					{ isActiveCarousel && (
+						<ToggleControl
+							label={ __(
+								'Asymmetric Alternating Ratios',
+								'elementary-blocks'
+							) }
+							help={ __(
+								'Alternates Primary (odd slides) and Secondary (even slides) aspect ratios exclusively on Carousel breakpoints.',
+								'elementary-blocks'
+							) }
+							checked={ Boolean( asymmetricCarousel ) }
+							onChange={ ( val ) => {
+								const nextAttrs = {
+									asymmetricCarousel: val,
+								};
+								if ( val ) {
+									if (
+										effectiveModeD === 'carousel' &&
+										ratioDesktop === 'original'
+									) {
+										nextAttrs.aspectRatioDesktop = '3:4';
+									}
+									if (
+										effectiveModeT === 'carousel' &&
+										ratioTablet === 'original'
+									) {
+										nextAttrs.aspectRatioTablet = '3:4';
+									}
+									if (
+										effectiveModeM === 'carousel' &&
+										ratioMobile === 'original'
+									) {
+										nextAttrs.aspectRatioMobile = '3:4';
+									}
+								}
+								setAttributes( nextAttrs );
+							} }
+						/>
+					) }
+
 					<SelectControl
 						label={
 							<ResponsiveLabel
-								label={ __(
-									'Aspect Ratio',
-									'elementary-blocks'
-								) }
+								label={
+									isActiveAsym
+										? __(
+												'Primary Aspect Ratio (Odd Slides)',
+												'elementary-blocks'
+										  )
+										: __(
+												'Aspect Ratio',
+												'elementary-blocks'
+										  )
+								}
 								activeDevice={ activeDevice }
 								onSelectDevice={ setPreviewDevice }
 							/>
@@ -1188,6 +1287,85 @@ export default function Edit( { attributes, setAttributes } ) {
 							ratioMobile
 						) }
 					/>
+
+					{ isActiveAsym && (
+						<>
+							<SelectControl
+								label={
+									<ResponsiveLabel
+										label={ __(
+											'Secondary Aspect Ratio (Even Slides)',
+											'elementary-blocks'
+										) }
+										activeDevice={ activeDevice }
+										onSelectDevice={ setPreviewDevice }
+									/>
+								}
+								value={ activeAltRatio }
+								options={ RATIO_OPTIONS }
+								onChange={ setActiveDeviceAltRatio }
+								help={ sprintf(
+									/* translators: 1: Desktop secondary ratio, 2: Tablet secondary ratio, 3: Mobile secondary ratio. */
+									__(
+										'Active secondary ratios — D: %1$s · T: %2$s · M: %3$s',
+										'elementary-blocks'
+									),
+									altRatioDesktop,
+									altRatioTablet,
+									altRatioMobile
+								) }
+							/>
+
+							<SelectControl
+								label={ __(
+									'Asymmetric Vertical Alignment',
+									'elementary-blocks'
+								) }
+								value={ asymmetricAlign || 'center' }
+								options={ [
+									{
+										label: __(
+											'Center (Balanced)',
+											'elementary-blocks'
+										),
+										value: 'center',
+									},
+									{
+										label: __(
+											'Top',
+											'elementary-blocks'
+										),
+										value: 'top',
+									},
+									{
+										label: __(
+											'Bottom (Baseline)',
+											'elementary-blocks'
+										),
+										value: 'bottom',
+									},
+								] }
+								onChange={ ( val ) =>
+									setAttributes( { asymmetricAlign: val } )
+								}
+							/>
+
+							{ infiniteLoop &&
+								totalItems > 1 &&
+								totalItems % 2 !== 0 && (
+									<Notice
+										status="info"
+										isDismissible={ false }
+										className="eb-gallery-notice"
+									>
+										{ __(
+											'Tip: With Infinite Loop enabled, an even number of images keeps the alternating tall/short rhythm continuous at the loop wrap point.',
+											'elementary-blocks'
+										) }
+									</Notice>
+								) }
+						</>
+					) }
 
 					{ anyFixedRatio && (
 						<SelectControl
@@ -2272,7 +2450,11 @@ export default function Edit( { attributes, setAttributes } ) {
 											key={ `${
 												item.id || 'img'
 											}-${ idx }` }
-											className="eb-gallery-item"
+											className={ `eb-gallery-item ${
+												idx % 2 === 0
+													? 'eb-gallery-item--odd'
+													: 'eb-gallery-item--even'
+											}` }
 											onClick={ () => {
 												if (
 													imageSource === 'manual'

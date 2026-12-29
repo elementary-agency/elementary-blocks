@@ -2,10 +2,10 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/gallery",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"title": "Elementary Gallery",
 	"category": "elementary",
-	"description": "Hybrid per-device Mosaic/Grid gallery and Swiper carousel with dynamic From Page sourcing, smart LCP priority, and zero-dependency lightbox.",
+	"description": "Hybrid per-device Mosaic/Grid gallery and Swiper carousel with asymmetric carousel ratios, dynamic From Page sourcing, smart LCP priority and zero-dependency lightbox.",
 	"keywords": [
 		"gallery",
 		"carousel",
@@ -108,6 +108,26 @@
 		"aspectRatioMobile": {
 			"type": "string",
 			"default": ""
+		},
+		"asymmetricCarousel": {
+			"type": "boolean",
+			"default": false
+		},
+		"secondaryAspectRatioDesktop": {
+			"type": "string",
+			"default": "1:1"
+		},
+		"secondaryAspectRatioTablet": {
+			"type": "string",
+			"default": "1:1"
+		},
+		"secondaryAspectRatioMobile": {
+			"type": "string",
+			"default": "1:1"
+		},
+		"asymmetricAlign": {
+			"type": "string",
+			"default": "center"
 		},
 		"objectFit": {
 			"type": "string",

@@ -1,7 +1,8 @@
 /**
  * Elementary Blocks — Conditional & Hybrid Responsive Gallery Carousel Controller.
  * Mounts Swiper strictly on breakpoints set to 'carousel', destroys cleanly on 'gallery'
- * (Mosaic / Fixed Grid) breakpoints, promotes shuffled initial slides for LCP, and syncs with Lightbox.
+ * (Mosaic / Fixed Grid) breakpoints, preserves asymmetric odd/even parity across shuffles
+ * and Swiper v11 loop mutations, promotes shuffled initial slides for LCP, and syncs with Lightbox.
  */
 ( function () {
 	'use strict';
@@ -58,6 +59,19 @@
 				if ( imgEl ) {
 					imgEl.removeAttribute( 'loading' );
 				}
+			}
+			if (
+				slideNode.classList.contains( 'eb-gallery-item--odd' ) ||
+				slideNode.classList.contains( 'eb-gallery-item--even' )
+			) {
+				slideNode.classList.toggle(
+					'eb-gallery-item--odd',
+					idx % 2 === 0
+				);
+				slideNode.classList.toggle(
+					'eb-gallery-item--even',
+					idx % 2 === 1
+				);
 			}
 			fragment.appendChild( slideNode );
 		} );

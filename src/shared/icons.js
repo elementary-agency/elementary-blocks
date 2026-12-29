@@ -284,6 +284,123 @@ export const BLOCK_ICONS = {
 			/>
 		</svg>
 	),
+	marquee: (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+			aria-hidden="true"
+		>
+			<rect
+				x="2.5"
+				y="6.5"
+				width="19"
+				height="11"
+				rx="2.5"
+				stroke="currentColor"
+				strokeWidth="1.6"
+			/>
+			<path
+				d="M14.5 12H6.5M6.5 12L9 9.5M6.5 12L9 14.5"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<circle cx="17.25" cy="12" r="1.25" fill="currentColor" />
+		</svg>
+	),
+	timeline: (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+			aria-hidden="true"
+		>
+			<path
+				d="M2.5 12H21.5"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+			/>
+			<circle
+				cx="6.5"
+				cy="12"
+				r="2"
+				fill="currentColor"
+			/>
+			<circle
+				cx="12"
+				cy="12"
+				r="2"
+				fill="currentColor"
+			/>
+			<circle
+				cx="17.5"
+				cy="12"
+				r="2"
+				fill="currentColor"
+			/>
+			<rect
+				x="4"
+				y="4.5"
+				width="5"
+				height="4"
+				rx="1"
+				stroke="currentColor"
+				strokeWidth="1.4"
+			/>
+			<rect
+				x="9.5"
+				y="15.5"
+				width="5"
+				height="4"
+				rx="1"
+				stroke="currentColor"
+				strokeWidth="1.4"
+			/>
+			<rect
+				x="15"
+				y="4.5"
+				width="5"
+				height="4"
+				rx="1"
+				stroke="currentColor"
+				strokeWidth="1.4"
+			/>
+		</svg>
+	),
+	timelineItem: (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+			aria-hidden="true"
+		>
+			<path
+				d="M4 18.5H20"
+				stroke="currentColor"
+				strokeWidth="1.6"
+				strokeLinecap="round"
+			/>
+			<circle cx="12" cy="18.5" r="2.2" fill="currentColor" />
+			<rect
+				x="5.5"
+				y="4.5"
+				width="13"
+				height="9.5"
+				rx="2"
+				stroke="currentColor"
+				strokeWidth="1.6"
+			/>
+			<path
+				d="M8.5 8.25H15.5M8.5 11H13"
+				stroke="currentColor"
+				strokeWidth="1.5"
+				strokeLinecap="round"
+			/>
+		</svg>
+	),
 	globe: (
 		<svg
 			viewBox="0 0 24 24"

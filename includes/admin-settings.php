@@ -93,6 +93,28 @@ function elementary_blocks_resolve_admin_menu_position(): string {
 }
 
 /**
+ * Returns the monochrome Elementary Blocks mark as a static Base64 SVG data URI
+ * compatible with WordPress admin's native svg-painter.js color scheme tinting.
+ *
+ * Converted 1:1 from the 256x256 brand icon geometry into an optical 20x20 compound
+ * evenodd path (fill="#a7aaad", zero stroke/fill="none") so it matches surrounding
+ * Dashicons across all WordPress admin color schemes and hover/active states.
+ *
+ * @return string
+ */
+function elementary_blocks_get_admin_menu_icon(): string {
+	return 'data:image/svg+xml;base64,'
+		. 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iNDMgMzMgMTgwIDE4MCI+PHBhdGggZmlsbD0iI2E3YWFhZCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJN'
+		. 'NzEgNThoMzlhMTMgMTMgMCAwIDEgMTMgMTN2MzlhMTMgMTMgMCAwIDEtMTMgMTNINzFhMTMgMTMgMCAwIDEtMTMtMTNWNzFhMTMgMTMgMCAwIDEgMTMtMTNa'
+		. 'TTcxIDY4aDM5YTMgMyAwIDAgMSAzIDN2MzlhMyAzIDAgMCAxLTMgM0g3MWEzIDMgMCAwIDEtMy0zVjcxYTMgMyAwIDAgMSAzLTNa'
+		. 'TTcxIDEzMyBoMzlhMTMgMTMgMCAwIDEgMTMgMTN2MzlhMTMgMTMgMCAwIDEtMTMgMTNINzFhMTMgMTMgMCAwIDEtMTMtMTMgdi0zOSBhMTMgMTMgMCAwIDEgMTMtMTNa'
+		. 'TTcxIDE0MyAgaDM5YTMgMyAwIDAgMSAzIDN2MzlhMyAzIDAgMCAxLTMgM0g3MWEzIDMgMCAwIDEtMy0zVjE0NiAgYTMgMyAwIDAgMSAzLTNa'
+		. 'TTE0NiAxMzNoMzlhMTMgMTMgMCAwIDEgMTMgMTN2MzlhMTMgMTMgMCAwIDEtMTMgMTNIMTQ2ICBhMTMgMTMgMCAwIDEtMTMtMTMgdi0zOSBhMTMgMTMgMCAwIDEgMTMtMTNa'
+		. 'TTE0NiAxNDMgaDM5YTMgMyAwIDAgMSAzIDN2MzlhMyAzIDAgMCAxLTMgMyBoLTM5IGEzIDMgMCAwIDEtMy0zVjE0NiAgYTMgMyAwIDAgMSAzLTNa'
+		. 'TTE1MyA0OGg0MWExNCAxNCAwIDAgMSAxNCAxNHY0MWExNCAxNCAwIDAgMS0xNCAxNGgtNDFhMTQgMTQgMCAwIDEtMTQtMTRWNjJhMTQgMTQgMCAwIDEgMTQtMTRaIi8+PC9zdmc+';
+}
+
+/**
  * Registers "Elementary Blocks" in the top-level WordPress admin sidebar.
  */
 function elementary_blocks_add_settings_page(): void {
@@ -102,7 +124,7 @@ function elementary_blocks_add_settings_page(): void {
 		'manage_options',
 		'elementary-blocks',
 		'elementary_blocks_render_settings_page',
-		'dashicons-screenoptions',
+		elementary_blocks_get_admin_menu_icon(),
 		elementary_blocks_resolve_admin_menu_position()
 	);
 }

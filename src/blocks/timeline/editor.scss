@@ -1,0 +1,60 @@
+@use '../../shared/editor-ui';
+@use './mixins' as *;
+
+.wp-block-elementary-timeline.eb-timeline--editor {
+	&[data-eb-device="desktop"] {
+		--eb-tl-gap: var(--eb-tl-gap-desktop, 24px);
+		--eb-tl-stem: var(--eb-tl-stem-desktop, 22px);
+		--eb-tl-dot: var(--eb-tl-dot-desktop, 18px);
+		--eb-tl-card-pad: var(--eb-tl-card-pad-desktop, 22px);
+		--eb-tl-swipe-cols: var(--eb-tl-swipe-cols-desktop, 3);
+		--eb-tl-swipe-peek: var(--eb-tl-swipe-peek-desktop, 14%);
+	}
+
+	&[data-eb-device="tablet"] {
+		--eb-tl-gap: var(--eb-tl-gap-tablet, 20px);
+		--eb-tl-stem: var(--eb-tl-stem-tablet, 18px);
+		--eb-tl-dot: var(--eb-tl-dot-tablet, 16px);
+		--eb-tl-card-pad: var(--eb-tl-card-pad-tablet, 18px);
+		--eb-tl-swipe-cols: var(--eb-tl-swipe-cols-tablet, 2);
+		--eb-tl-swipe-peek: var(--eb-tl-swipe-peek-tablet, 16%);
+	}
+
+	&[data-eb-device="mobile"] {
+		--eb-tl-gap: var(--eb-tl-gap-mobile, 16px);
+		--eb-tl-stem: var(--eb-tl-stem-mobile, 16px);
+		--eb-tl-dot: var(--eb-tl-dot-mobile, 16px);
+		--eb-tl-card-pad: var(--eb-tl-card-pad-mobile, 16px);
+		--eb-tl-swipe-cols: var(--eb-tl-swipe-cols-mobile, 1);
+		--eb-tl-swipe-peek: var(--eb-tl-swipe-peek-mobile, 18%);
+	}
+
+	@include eb-timeline-apply-breakpoint( 'editor' );
+
+	&.eb-timeline--editor-horizontal-swipe .eb-timeline__viewport {
+		scrollbar-width: thin;
+		padding-bottom: 12px;
+
+		&::-webkit-scrollbar {
+			display: block;
+			height: 6px;
+		}
+
+		&::-webkit-scrollbar-thumb {
+			background: rgba(100, 116, 139, 0.4);
+			border-radius: 999px;
+		}
+	}
+
+	&.eb-timeline--surface-unframed .eb-timeline-card {
+		outline: 1px dashed rgba(148, 163, 184, 0.45);
+		outline-offset: 4px;
+		border-radius: 6px;
+	}
+}
+
+.eb-timeline-editor-footer {
+	display: flex;
+	justify-content: center;
+	margin-top: 14px;
+}

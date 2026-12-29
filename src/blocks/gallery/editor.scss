@@ -8,6 +8,7 @@
 		--eb-gal-cols: var(--eb-gal-cols-desktop, 4);
 		--eb-gal-gap: var(--eb-gal-gap-desktop, 24px);
 		--eb-gal-ratio: var(--eb-gal-ratio-desktop, auto);
+		--eb-gal-ratio-alt: var(--eb-gal-ratio-alt-desktop, auto);
 		--eb-gal-stage-pad: var(--eb-gal-stage-pad-desktop, 0px);
 		--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-desktop, 0px);
 		--eb-gal-arrow-size: var(--eb-gal-arrow-size-desktop, 44px);
@@ -19,6 +20,7 @@
 		--eb-gal-cols: var(--eb-gal-cols-tablet, 2);
 		--eb-gal-gap: var(--eb-gal-gap-tablet, 16px);
 		--eb-gal-ratio: var(--eb-gal-ratio-tablet, auto);
+		--eb-gal-ratio-alt: var(--eb-gal-ratio-alt-tablet, auto);
 		--eb-gal-stage-pad: var(--eb-gal-stage-pad-tablet, 0px);
 		--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-tablet, 12px);
 		--eb-gal-arrow-size: var(--eb-gal-arrow-size-tablet, 40px);
@@ -30,13 +32,14 @@
 		--eb-gal-cols: var(--eb-gal-cols-mobile, 1);
 		--eb-gal-gap: var(--eb-gal-gap-mobile, 12px);
 		--eb-gal-ratio: var(--eb-gal-ratio-mobile, auto);
+		--eb-gal-ratio-alt: var(--eb-gal-ratio-alt-mobile, auto);
 		--eb-gal-stage-pad: var(--eb-gal-stage-pad-mobile, 0px);
 		--eb-gal-arrow-pos: var(--eb-gal-arrow-pos-mobile, 8px);
 		--eb-gal-arrow-size: var(--eb-gal-arrow-size-mobile, 36px);
 		--eb-gal-arrow-icon: var(--eb-gal-arrow-icon-mobile, 16px);
 	}
 
-	&.eb-gallery--editor-has-ratio {
+	&.eb-gallery--editor-has-ratio:not(.eb-gallery--editor-asym) {
 		.eb-gallery-card__media {
 			aspect-ratio: var(--eb-gal-ratio, auto);
 		}
@@ -78,6 +81,36 @@
 						var(--eb-gal-spv, 3)
 				);
 			min-width: 0;
+		}
+
+		&.eb-gallery--editor-asym {
+			.eb-gallery-track {
+				align-items: var(--eb-gal-asym-align, center);
+			}
+			.eb-gallery-item,
+			.eb-gallery-card {
+				height: auto !important;
+			}
+
+			&.eb-gallery--editor-has-ratio .eb-gallery-item--odd {
+				.eb-gallery-card__media {
+					aspect-ratio: var(--eb-gal-ratio, auto);
+				}
+				.eb-gallery-card__image {
+					height: 100% !important;
+					object-fit: var(--eb-gal-object-fit, cover);
+				}
+			}
+
+			&.eb-gallery--editor-has-alt-ratio .eb-gallery-item--even {
+				.eb-gallery-card__media {
+					aspect-ratio: var(--eb-gal-ratio-alt, auto);
+				}
+				.eb-gallery-card__image {
+					height: 100% !important;
+					object-fit: var(--eb-gal-object-fit, cover);
+				}
+			}
 		}
 	}
 

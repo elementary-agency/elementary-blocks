@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'ELEMENTARY_BLOCKS_OPTION_KEY', 'elementary_blocks_active_modules' );
 
 /**
- * Returns the canonical registry of all 7 toggleable block modules.
+ * Returns the canonical registry of all toggleable block modules.
  *
  * @return array<string, array<string, mixed>>
  */
@@ -21,7 +21,7 @@ function elementary_blocks_get_modules(): array {
 		'gallery'           => array(
 			'title'       => __( 'Elementary Gallery', 'elementary-blocks' ),
 			'slug'        => 'elementary/gallery',
-			'description' => __( 'Hybrid per-device Mosaic/Grid gallery and Swiper carousel with dynamic From Page sourcing, smart LCP priority and zero-dependency lightbox.', 'elementary-blocks' ),
+			'description' => __( 'Hybrid per-device Mosaic/Grid gallery and Swiper carousel with asymmetric carousel ratios, dynamic From Page sourcing, smart LCP priority and zero-dependency lightbox.', 'elementary-blocks' ),
 			'dirs'        => array( 'gallery' ),
 		),
 		'info-box'          => array(
@@ -35,6 +35,18 @@ function elementary_blocks_get_modules(): array {
 			'slug'        => 'elementary/tabs',
 			'description' => __( 'Unrestricted InnerBlocks content transforming between Horizontal Tabs, Vertical Tabs and Accordion per device.', 'elementary-blocks' ),
 			'dirs'        => array( 'tab-item', 'tabs' ),
+		),
+		'timeline'          => array(
+			'title'       => __( 'Elementary Timeline', 'elementary-blocks' ),
+			'slug'        => 'elementary/timeline',
+			'description' => __( 'Zero-JS responsive InnerBlocks timeline transforming per device between Horizontal Zigzag, Single-Side Horizontal, CSS Scroll-Snap Swipe with mandatory peek and Vertical layouts.', 'elementary-blocks' ),
+			'dirs'        => array( 'timeline-item', 'timeline' ),
+		),
+		'marquee'           => array(
+			'title'       => __( 'Elementary Marquee', 'elementary-blocks' ),
+			'slug'        => 'elementary/marquee',
+			'description' => __( 'Zero-JS CSS-animated infinite horizontal container for typographic slogans, announcement bars and grayscale client logo tickers.', 'elementary-blocks' ),
+			'dirs'        => array( 'marquee' ),
 		),
 		'form'              => array(
 			'title'        => __( 'Elementary Form', 'elementary-blocks' ),
@@ -89,7 +101,7 @@ function elementary_blocks_get_active_modules(): array {
 /**
  * Checks whether a specific block module is currently enabled.
  *
- * @param string $module_key Module identifier ('gallery', 'info-box', 'tabs', 'form', 'dynamic-image', 'dynamic-text', 'language-switcher').
+ * @param string $module_key Module identifier.
  * @return bool
  */
 function elementary_blocks_is_module_active( string $module_key ): bool {
@@ -292,7 +304,7 @@ function elementary_blocks_register_all(): void {
 			}
 
 			$args = array();
-			if ( 'tabs' === $dir_name ) {
+			if ( in_array( $dir_name, array( 'tabs', 'marquee', 'timeline' ), true ) ) {
 				$args['skip_inner_blocks'] = true;
 			}
 

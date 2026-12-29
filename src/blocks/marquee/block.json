@@ -1,0 +1,265 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "elementary/marquee",
+	"version": "1.3.0",
+	"title": "Elementary Marquee",
+	"category": "elementary",
+	"description": "Zero-JS CSS-animated infinite horizontal container for typographic slogans, announcement bars and client logo tickers.",
+	"keywords": [
+		"marquee",
+		"announcement",
+		"ticker",
+		"banner",
+		"scrolling",
+		"logo",
+		"elementary"
+	],
+	"textdomain": "elementary-blocks",
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		},
+		"anchor": true,
+		"customClassName": true,
+		"html": false
+	},
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full"
+		},
+		"widthDesktop": {
+			"type": "number",
+			"default": 100
+		},
+		"widthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"widthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"direction": {
+			"type": "string",
+			"default": "left"
+		},
+		"durationDesktop": {
+			"type": "number",
+			"default": 24
+		},
+		"durationTablet": {
+			"type": "number",
+			"default": 20
+		},
+		"durationMobile": {
+			"type": "number",
+			"default": 16
+		},
+		"pauseOnHover": {
+			"type": "boolean",
+			"default": true
+		},
+		"repeatCount": {
+			"type": "number",
+			"default": 5
+		},
+		"gapDesktop": {
+			"type": "number",
+			"default": 56
+		},
+		"gapTablet": {
+			"type": "number",
+			"default": 40
+		},
+		"gapMobile": {
+			"type": "number",
+			"default": 28
+		},
+		"preventTextWrap": {
+			"type": "boolean",
+			"default": true
+		},
+		"edgeFade": {
+			"type": "boolean",
+			"default": false
+		},
+		"edgeFadeWidthDesktop": {
+			"type": "number",
+			"default": 64
+		},
+		"edgeFadeWidthTablet": {
+			"type": "number",
+			"default": 44
+		},
+		"edgeFadeWidthMobile": {
+			"type": "number",
+			"default": 28
+		},
+		"separatorType": {
+			"type": "string",
+			"default": "none"
+		},
+		"separatorCustom": {
+			"type": "string",
+			"default": "•"
+		},
+		"separatorSize": {
+			"type": "number",
+			"default": 16
+		},
+		"separatorColor": {
+			"type": "string",
+			"default": ""
+		},
+		"mediaHeightDesktop": {
+			"type": "number",
+			"default": 0
+		},
+		"mediaHeightTablet": {
+			"type": "number",
+			"default": 0
+		},
+		"mediaHeightMobile": {
+			"type": "number",
+			"default": 0
+		},
+		"grayscaleMedia": {
+			"type": "boolean",
+			"default": false
+		},
+		"mediaOpacity": {
+			"type": "number",
+			"default": 100
+		},
+		"linkUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"linkNewTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"linkAriaLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"paddingYDesktop": {
+			"type": "number",
+			"default": 14
+		},
+		"paddingYTablet": {
+			"type": "number",
+			"default": 12
+		},
+		"paddingYMobile": {
+			"type": "number",
+			"default": 10
+		},
+		"paddingXDesktop": {
+			"type": "number",
+			"default": 0
+		},
+		"paddingXTablet": {
+			"type": "number",
+			"default": 0
+		},
+		"paddingXMobile": {
+			"type": "number",
+			"default": 0
+		},
+		"bgColor": {
+			"type": "string",
+			"default": "transparent"
+		},
+		"bgHoverColor": {
+			"type": "string",
+			"default": ""
+		},
+		"borderMode": {
+			"type": "string",
+			"default": "all"
+		},
+		"borderWidth": {
+			"type": "number",
+			"default": 0
+		},
+		"borderRadius": {
+			"type": "number",
+			"default": 0
+		},
+		"borderColor": {
+			"type": "string",
+			"default": "transparent"
+		},
+		"borderHoverColor": {
+			"type": "string",
+			"default": ""
+		},
+		"boxShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"boxHoverShadow": {
+			"type": "string",
+			"default": "none"
+		},
+		"fontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"fontSizeDesktop": {
+			"type": "string",
+			"default": ""
+		},
+		"fontSizeTablet": {
+			"type": "string",
+			"default": ""
+		},
+		"fontSizeMobile": {
+			"type": "string",
+			"default": ""
+		},
+		"fontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"letterSpacing": {
+			"type": "string",
+			"default": ""
+		},
+		"textTransform": {
+			"type": "string",
+			"default": ""
+		},
+		"textColor": {
+			"type": "string",
+			"default": ""
+		},
+		"textHoverColor": {
+			"type": "string",
+			"default": ""
+		},
+		"motionAnimation": {
+			"type": "string",
+			"default": "none"
+		},
+		"motionDuration": {
+			"type": "number",
+			"default": 600
+		},
+		"motionDelay": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
