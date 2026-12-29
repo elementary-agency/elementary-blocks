@@ -19,15 +19,6 @@ function elementary_blocks_is_cf7_active(): bool {
 }
 
 /**
- * Checks whether Polylang (Free or Pro) is installed and active.
- *
- * @return bool
- */
-function elementary_blocks_is_polylang_active(): bool {
-	return function_exists( 'pll_the_languages' ) || function_exists( 'PLL' ) || defined( 'POLYLANG_VERSION' );
-}
-
-/**
  * Sanitizes an integer attribute using absint() while preserving zero and clamping bounds.
  *
  * @param mixed $value   Raw attribute value.

@@ -79,12 +79,35 @@ export function ContainerWidthControl( {
 	min = 10,
 	allowAutoMode = false,
 	autoLabel,
+	centered = true,
 } ) {
 	const attrKey = `width${ activeDevice }`;
 	const currentVal = attributes[ attrKey ] ?? 100;
 	const wD = attributes.widthDesktop ?? 100;
 	const wT = attributes.widthTablet ?? 100;
 	const wM = attributes.widthMobile ?? 100;
+
+	const helpText = centered
+		? sprintf(
+				/* translators: 1: Desktop width %, 2: Tablet width %, 3: Mobile width %. */
+				__(
+					'Centered container width — D: %1$d%% · T: %2$d%% · M: %3$d%%',
+					'elementary-blocks'
+				),
+				wD,
+				wT,
+				wM
+		  )
+		: sprintf(
+				/* translators: 1: Desktop width %, 2: Tablet width %, 3: Mobile width %. */
+				__(
+					'Responsive width — D: %1$d%% · T: %2$d%% · M: %3$d%%',
+					'elementary-blocks'
+				),
+				wD,
+				wT,
+				wM
+		  );
 
 	if ( allowAutoMode ) {
 		const widthMode = attributes.widthMode || 'auto';
@@ -151,16 +174,7 @@ export function ContainerWidthControl( {
 							step={ 1 }
 							allowReset={ true }
 							resetFallbackValue={ 100 }
-							help={ sprintf(
-								/* translators: 1: Desktop width %, 2: Tablet width %, 3: Mobile width %. */
-								__(
-									'Centered container width — D: %1$d%% · T: %2$d%% · M: %3$d%%',
-									'elementary-blocks'
-								),
-								wD,
-								wT,
-								wM
-							) }
+							help={ helpText }
 							__nextHasNoMarginBottom={ true }
 							__next40pxDefaultSize={ true }
 						/>
@@ -188,16 +202,7 @@ export function ContainerWidthControl( {
 			step={ 1 }
 			allowReset={ true }
 			resetFallbackValue={ 100 }
-			help={ sprintf(
-				/* translators: 1: Desktop width %, 2: Tablet width %, 3: Mobile width %. */
-				__(
-					'Centered container width — D: %1$d%% · T: %2$d%% · M: %3$d%%',
-					'elementary-blocks'
-				),
-				wD,
-				wT,
-				wM
-			) }
+			help={ helpText }
 			__nextHasNoMarginBottom={ true }
 			__next40pxDefaultSize={ true }
 		/>
@@ -345,23 +350,27 @@ export function ThemeColorControl( {
 	const isUnset =
 		value === undefined || value === null || String( value ).trim() === '';
 	const transparentActive = ! isUnset && isTransparentColor( value );
-	const displayValue = isUnset
-		? defaultValue === ''
-			? __( 'Inherit', 'elementary-blocks' )
-			: __( 'Transparent', 'elementary-blocks' )
-		: transparentActive
-		? __( 'Transparent', 'elementary-blocks' )
-		: value;
+	const normalizedVal = isUnset ? '' : String( value ).trim().toLowerCase();
+	const normalizedDefault = String( defaultValue ?? '' )
+		.trim()
+		.toLowerCase();
+	const canReset = ! isUnset && normalizedVal !== normalizedDefault;
 
 	return (
 		<div className="eb-color-row">
-			<span className="eb-color-row__label">{ label }</span>
 			<Dropdown
-				popoverProps={ { placement: 'left-start' } }
+				className="eb-color-row__dropdown"
+				popoverProps={ {
+					placement: 'left-start',
+					offset: 20,
+					shift: true,
+				} }
 				renderToggle={ ( { isOpen, onToggle } ) => (
 					<button
 						type="button"
-						className={ `eb-color-row__trigger${
+						className={ `eb-color-row__button${
+							isOpen ? ' is-open' : ''
+						}${
 							isUnset || transparentActive
 								? ' is-transparent'
 								: ''
@@ -370,49 +379,26 @@ export function ThemeColorControl( {
 						aria-expanded={ isOpen }
 						aria-label={ sprintf(
 							/* translators: %s: Color control label. */
-							__( 'Select %s', 'elementary-blocks' ),
+							__( 'Color: %s', 'elementary-blocks' ),
 							label
 						) }
 					>
-						<ColorIndicator
-							colorValue={
-								isUnset || transparentActive
-									? 'transparent'
-									: value
-							}
-						/>
-						<span className="eb-color-row__value">
-							{ displayValue }
+						<span className="eb-color-row__lead">
+							<ColorIndicator
+								colorValue={
+									isUnset || transparentActive
+										? 'transparent'
+										: value
+								}
+							/>
+							<span className="eb-color-row__label">
+								{ label }
+							</span>
 						</span>
 					</button>
 				) }
 				renderContent={ () => (
 					<div className="eb-color-popover">
-						<div className="eb-color-popover__header">
-							<span>{ label }</span>
-							<div className="eb-color-popover__actions">
-								<Button
-									variant={
-										transparentActive
-											? 'secondary'
-											: 'tertiary'
-									}
-									size="small"
-									onClick={ () => onChange( 'transparent' ) }
-								>
-									{ __( 'Transparent', 'elementary-blocks' ) }
-								</Button>
-								<Button
-									variant="tertiary"
-									size="small"
-									onClick={ () => onChange( defaultValue ) }
-								>
-									{ defaultValue === ''
-										? __( 'Inherit', 'elementary-blocks' )
-										: __( 'Reset', 'elementary-blocks' ) }
-								</Button>
-							</div>
-						</div>
 						<ColorPalette
 							colors={ palettes }
 							value={ isUnset ? undefined : value }
@@ -420,11 +406,27 @@ export function ThemeColorControl( {
 								onChange( nextColor ?? defaultValue )
 							}
 							enableAlpha={ enableAlpha }
-							clearable={ false }
+							clearable={ true }
 						/>
 					</div>
 				) }
 			/>
+
+			{ canReset && (
+				<button
+					type="button"
+					className="eb-color-row__reset"
+					onClick={ () => onChange( defaultValue ) }
+					title={ __( 'Reset', 'elementary-blocks' ) }
+					aria-label={ sprintf(
+						/* translators: %s: Color control label. */
+						__( 'Reset %s', 'elementary-blocks' ),
+						label
+					) }
+				>
+					×
+				</button>
+			) }
 		</div>
 	);
 }
@@ -449,7 +451,11 @@ export function FlagPickerControl( { value, flagsBaseUrl, onChange } ) {
 
 	return (
 		<Dropdown
-			popoverProps={ { placement: 'left-start' } }
+			popoverProps={ {
+				placement: 'left-start',
+				offset: 20,
+				shift: true,
+			} }
 			renderToggle={ ( { isOpen, onToggle } ) => (
 				<button
 					type="button"

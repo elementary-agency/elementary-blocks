@@ -2,7 +2,8 @@
 /**
  * Server-side dynamic renderer for Elementary Dynamic Image (elementary/dynamic-image).
  * Supports Media Library and custom post meta sources with per-device height modes,
- * focal point positioning, Safari-safe rounded hover zoom, captions, lightbox and entrance motion.
+ * container-aware alignment, focal point positioning, Safari-safe rounded hover zoom,
+ * captions, lightbox and entrance motion.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Default block content.
@@ -276,6 +277,24 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_image' ) ) {
 			$style_vars['--eb-dynimg-max'] = $max_w_px . 'px';
 		}
 
+		// Responsive Alignment (D / T / M) — empty inherits parent container alignment.
+		$align_d = elementary_blocks_sanitize_enum( $attributes['alignDesktop'] ?? '', array( '', 'left', 'center', 'right' ), '' );
+		$align_t = elementary_blocks_sanitize_enum( $attributes['alignTablet'] ?? '', array( '', 'left', 'center', 'right' ), '' );
+		$align_m = elementary_blocks_sanitize_enum( $attributes['alignMobile'] ?? '', array( '', 'left', 'center', 'right' ), '' );
+
+		$eff_align_t = '' !== $align_t ? $align_t : $align_d;
+		$eff_align_m = '' !== $align_m ? $align_m : $eff_align_t;
+
+		if ( '' !== $align_d ) {
+			$wrapper_classes[] = 'eb-dynimg--align-d-' . $align_d;
+		}
+		if ( '' !== $eff_align_t ) {
+			$wrapper_classes[] = 'eb-dynimg--align-t-' . $eff_align_t;
+		}
+		if ( '' !== $eff_align_m ) {
+			$wrapper_classes[] = 'eb-dynimg--align-m-' . $eff_align_m;
+		}
+
 		// Per-device Height Modes (Desktop, Tablet and Mobile) with legacy v1.1.0 aspectRatio fallback.
 		$allowed_ratios = array( '1-1', '4-5', '3-4', '2-3', '9-16', '4-3', '3-2', '16-9', '21-9' );
 		$legacy_ratio   = elementary_blocks_sanitize_enum(
@@ -439,8 +458,8 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_image' ) ) {
 				'br'     => array(),
 				'span'   => array( 'class' => true ),
 			);
-			$caption_html         = wp_kses( $caption_text, $allowed_caption_tags );
-			$caption_plain        = trim( wp_strip_all_tags( $caption_html ) );
+			$caption_html  = wp_kses( $caption_text, $allowed_caption_tags );
+			$caption_plain = trim( wp_strip_all_tags( $caption_html ) );
 		}
 
 		if ( '' !== $caption_html ) {
@@ -538,14 +557,14 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_image' ) ) {
 		}
 
 		if ( ! empty( $attributes['enableHoverZoom'] ) ) {
-			$zoom_scale                          = elementary_blocks_format_float(
+			$zoom_scale                           = elementary_blocks_format_float(
 				$attributes['hoverZoomScale'] ?? 1.06,
 				1.06,
 				1.01,
 				1.35,
 				2
 			);
-			$wrapper_classes[]                   = 'eb-dynimg--hover-zoom';
+			$wrapper_classes[]                    = 'eb-dynimg--hover-zoom';
 			$style_vars['--eb-dynimg-zoom-scale'] = $zoom_scale;
 		}
 
@@ -557,15 +576,15 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_image' ) ) {
 
 		$enable_overlay = ! empty( $attributes['enableOverlay'] );
 		if ( $enable_overlay ) {
-			$overlay_normal                         = elementary_blocks_sanitize_css_color(
+			$overlay_normal                          = elementary_blocks_sanitize_css_color(
 				$attributes['overlayColor'] ?? 'transparent',
 				'transparent'
 			);
-			$overlay_hover                          = elementary_blocks_sanitize_css_color(
+			$overlay_hover                           = elementary_blocks_sanitize_css_color(
 				$attributes['overlayHoverColor'] ?? '',
 				''
 			);
-			$style_vars['--eb-dynimg-overlay']      = $overlay_normal;
+			$style_vars['--eb-dynimg-overlay']       = $overlay_normal;
 			$style_vars['--eb-dynimg-overlay-hover'] = '' !== $overlay_hover ? $overlay_hover : $overlay_normal;
 		}
 
@@ -631,14 +650,14 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_image' ) ) {
 			$wrapper_extras['data-eb-lightbox']    = 'true';
 			$wrapper_extras['data-eb-lightbox-id'] = $group_id;
 
-			$media_tag                                = 'a';
-			$media_attrs['class']                     = 'eb-dynimg__media eb-dynimg__link eb-dynimg__lightbox-trigger';
-			$media_attrs['href']                      = $full_image_url;
-			$media_attrs['data-eb-lightbox-item']     = 'true';
-			$media_attrs['data-eb-lightbox-src']      = $full_image_url;
-			$media_attrs['data-eb-lightbox-alt']      = $resolved_alt;
-			$media_attrs['data-eb-lightbox-caption']  = $caption_plain;
-			$media_attrs['aria-label']                = '' !== $resolved_alt
+			$media_tag                               = 'a';
+			$media_attrs['class']                    = 'eb-dynimg__media eb-dynimg__link eb-dynimg__lightbox-trigger';
+			$media_attrs['href']                     = $full_image_url;
+			$media_attrs['data-eb-lightbox-item']    = 'true';
+			$media_attrs['data-eb-lightbox-src']     = $full_image_url;
+			$media_attrs['data-eb-lightbox-alt']     = $resolved_alt;
+			$media_attrs['data-eb-lightbox-caption'] = $caption_plain;
+			$media_attrs['aria-label']               = '' !== $resolved_alt
 				? $resolved_alt
 				: __( 'Open image in fullscreen preview', 'elementary-blocks' );
 		}

@@ -1,6 +1,5 @@
 import { __, sprintf } from '@wordpress/i18n';
-import { useState, useEffect, useMemo } from '@wordpress/element';
-import apiFetch from '@wordpress/api-fetch';
+import { useState, useMemo } from '@wordpress/element';
 import {
 	useBlockProps,
 	InspectorControls,
@@ -15,7 +14,6 @@ import {
 	RangeControl,
 	TextControl,
 	Button,
-	Notice,
 	ToolbarGroup,
 	ToolbarButton,
 } from '@wordpress/components';
@@ -85,34 +83,11 @@ const WEIGHT_OPTIONS = [
 	{ label: '800 (Extra-Bold)', value: '800' },
 ];
 
-function parseOverridesEditor( raw ) {
-	if ( ! raw || typeof raw !== 'string' ) {
-		return {};
-	}
-	const map = {};
-	raw.split( /[,;\n]+/ ).forEach( ( pair ) => {
-		const parts = pair.trim().split( /[:=]/ );
-		if ( parts.length === 2 ) {
-			const k = parts[ 0 ].trim().toLowerCase();
-			const v = parts[ 1 ].trim().toLowerCase();
-			if ( k && v ) {
-				map[ k ] = v;
-			}
-		}
-	} );
-	return map;
-}
-
 export default function Edit( { attributes, setAttributes, context } ) {
 	const {
-		sourceMode,
 		items,
+		autoDetectUrl,
 		hideCurrent,
-		pllHideUntranslated,
-		pllForceHome,
-		pllHideEmpty,
-		englishFlag,
-		flagOverrides,
 		modeDesktop,
 		modeTablet,
 		modeMobile,
@@ -186,50 +161,16 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const fontFamilies = useFontLibraryOptions();
 	const { widthClass, widthVars } = buildAutoWidthVars( attributes, 10 );
 
-	const initialConfig =
+	const flagsBaseUrl =
 		( typeof window !== 'undefined' &&
-			window.elementaryBlocksLangConfig ) ||
-		{};
-
-	const [ pllContext, setPllContext ] = useState( {
-		loaded: false,
-		polylangActive: Boolean( initialConfig.polylangActive ),
-		flagsBaseUrl: initialConfig.flagsBaseUrl || '',
-		languages: [],
-	} );
+			window.elementaryBlocksLangConfig?.flagsBaseUrl ) ||
+		'';
 
 	const [ previewDropdownOpen, setPreviewDropdownOpen ] = useState( false );
 	const [ btnStateTab, setBtnStateTab ] = useState( 'normal' );
 	const [ ddStateTab, setDdStateTab ] = useState( 'normal' );
 
-	useEffect( () => {
-		let isMounted = true;
-		apiFetch( { path: '/elementary-blocks/v1/language-context' } )
-			.then( ( res ) => {
-				if ( isMounted && res && typeof res === 'object' ) {
-					setPllContext( {
-						loaded: true,
-						polylangActive: Boolean( res.polylangActive ),
-						flagsBaseUrl:
-							res.flagsBaseUrl ||
-							initialConfig.flagsBaseUrl ||
-							'',
-						languages: Array.isArray( res.languages )
-							? res.languages
-							: [],
-					} );
-				}
-			} )
-			.catch( () => {
-				if ( isMounted ) {
-					setPllContext( ( prev ) => ( { ...prev, loaded: true } ) );
-				}
-			} );
-
-		return () => {
-			isMounted = false;
-		};
-	}, [ initialConfig.flagsBaseUrl ] );
+	const isAutoDetect = autoDetectUrl ?? true;
 
 	const safeManualItems = useMemo( () => {
 		if ( ! Array.isArray( items ) ) {
@@ -301,63 +242,12 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	};
 
 	const previewAllItems = useMemo( () => {
-		if ( sourceMode === 'polylang' ) {
-			const overridesMap = parseOverridesEditor( flagOverrides );
-			const baseList =
-				pllContext.languages.length > 0
-					? pllContext.languages
-					: [
-							{
-								slug: 'tr',
-								code: 'TR',
-								label: 'Türkçe',
-								url: '#',
-								flagCode: 'tr',
-								isCurrent: true,
-							},
-							{
-								slug: 'en',
-								code: 'EN',
-								label: 'English',
-								url: '#',
-								flagCode: englishFlag === 'gb' ? 'gb' : 'us',
-								isCurrent: false,
-							},
-					  ];
-
-			return baseList.map( ( lang ) => {
-				const slug = String( lang.slug || lang.code || '' )
-					.trim()
-					.toLowerCase();
-				let resolvedFlag = lang.flagCode || slug;
-				if (
-					slug === 'en' &&
-					( englishFlag === 'us' || englishFlag === 'gb' )
-				) {
-					resolvedFlag = englishFlag;
-				}
-				if ( slug && overridesMap[ slug ] ) {
-					resolvedFlag = overridesMap[ slug ];
-				}
-				return {
-					...lang,
-					flagCode: resolvedFlag,
-				};
-			} );
-		}
-
 		return safeManualItems.filter(
 			( it ) =>
 				String( it.code ).trim() !== '' ||
 				String( it.label ).trim() !== ''
 		);
-	}, [
-		sourceMode,
-		pllContext.languages,
-		englishFlag,
-		flagOverrides,
-		safeManualItems,
-	] );
+	}, [ safeManualItems ] );
 
 	const { currentItem, dropdownItems, inlineItems, buttonTarget } =
 		useMemo( () => {
@@ -382,7 +272,11 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 			if ( ! curr ) {
 				curr = previewAllItems[ 0 ];
-				others.splice( 0, others.length, ...previewAllItems.slice( 1 ) );
+				others.splice(
+					0,
+					others.length,
+					...previewAllItems.slice( 1 )
+				);
 			}
 
 			let btnTarget = null;
@@ -570,7 +464,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		const svgUrl = getLocalFlagUrl(
 			item.flagCode,
 			flagShape,
-			pllContext.flagsBaseUrl
+			flagsBaseUrl
 		);
 		if ( ! svgUrl ) {
 			return null;
@@ -674,45 +568,35 @@ export default function Edit( { attributes, setAttributes, context } ) {
 			<InspectorControls>
 				<PanelBody
 					title={ __(
-						'Language Source & Items',
+						'Languages & URL Detection',
 						'elementary-blocks'
 					) }
 					initialOpen={ true }
 				>
-					<SelectControl
-						label={ __( 'Data Source', 'elementary-blocks' ) }
-						value={ sourceMode }
-						options={ [
-							{
-								label: __(
-									'Manual Links (Standalone)',
-									'elementary-blocks'
-								),
-								value: 'manual',
-							},
-							{
-								label: __(
-									'Polylang (Automatic Sync)',
-									'elementary-blocks'
-								),
-								value: 'polylang',
-							},
-						] }
+					<ToggleControl
+						label={ __(
+							'Auto-Detect Active Language from URL',
+							'elementary-blocks'
+						) }
+						help={ __(
+							'Matches the visitor URL against each Target URL prefix (e.g. /en/ vs /) so FSE headers show the right active and target language automatically.',
+							'elementary-blocks'
+						) }
+						checked={ Boolean( isAutoDetect ) }
 						onChange={ ( val ) =>
-							setAttributes( { sourceMode: val } )
+							setAttributes( { autoDetectUrl: val } )
 						}
 						__nextHasNoMarginBottom={ true }
-						__next40pxDefaultSize={ true }
 					/>
 
-					<div style={ { marginTop: '14px' } }>
+					<div style={ { marginTop: '12px' } }>
 						<ToggleControl
 							label={ __(
 								'Hide Active / Current Language',
 								'elementary-blocks'
 							) }
 							help={ __(
-								'Hides the active language from the dropdown/inline list, or turns a 2-language setup into a single direct switch button.',
+								'Hides the active language from dropdown/inline lists and points Single Button mode directly to the target language.',
 								'elementary-blocks'
 							) }
 							checked={ Boolean( hideCurrent ) }
@@ -725,380 +609,251 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 					<hr className="eb-divider" />
 
-					{ sourceMode === 'polylang' ? (
-						<div className="eb-lang-polylang-settings">
-							{ pllContext.polylangActive ? (
-								<Notice
-									status="success"
-									isDismissible={ false }
-									className="eb-lang-editor-notice"
-								>
-									{ pllContext.languages.length > 0
-										? sprintf(
-												/* translators: %s: Comma-separated detected Polylang languages. */
-												__(
-													'Polylang detected (%s). Page translations link automatically.',
-													'elementary-blocks'
-												),
-												pllContext.languages
-													.map( ( l ) => l.code )
-													.join( ' · ' )
-										  )
-										: __(
-												'Polylang is active. Add languages under Languages → Languages.',
-												'elementary-blocks'
-										  ) }
-								</Notice>
-							) : (
-								<Notice
-									status="warning"
-									isDismissible={ false }
-									className="eb-lang-editor-notice"
-								>
-									{ __(
-										'Polylang is not active on this site. Showing sample TR / EN preview in the editor; block outputs nothing on the frontend until Polylang is activated or switched to Manual Links.',
-										'elementary-blocks'
-									) }
-								</Notice>
-							) }
-
-							<SelectControl
-								label={ __(
-									'English Flag Style',
-									'elementary-blocks'
-								) }
-								value={ englishFlag }
-								options={ [
-									{
-										label: __(
-											'United States (US)',
-											'elementary-blocks'
-										),
-										value: 'us',
-									},
-									{
-										label: __(
-											'United Kingdom (GB)',
-											'elementary-blocks'
-										),
-										value: 'gb',
-									},
-									{
-										label: __(
-											'Auto (Match Polylang Locale)',
-											'elementary-blocks'
-										),
-										value: 'auto',
-									},
-								] }
-								onChange={ ( val ) =>
-									setAttributes( { englishFlag: val } )
-								}
-								__nextHasNoMarginBottom={ true }
-								__next40pxDefaultSize={ true }
-							/>
-
-							<div style={ { marginTop: '12px' } }>
-								<TextControl
-									label={ __(
-										'Flag Overrides (Optional)',
-										'elementary-blocks'
-									) }
-									help={ __(
-										'Map language slugs to bundled flag codes, e.g. en:us, ar:ae, pt:br',
-										'elementary-blocks'
-									) }
-									placeholder="en:us, ar:ae"
-									value={ flagOverrides }
-									onChange={ ( val ) =>
-										setAttributes( { flagOverrides: val } )
-									}
-									__nextHasNoMarginBottom={ true }
-									__next40pxDefaultSize={ true }
-								/>
-							</div>
-
-							<div style={ { marginTop: '12px' } }>
-								<ToggleControl
-									label={ __(
-										'Link to Homepage if Untranslated',
-										'elementary-blocks'
-									) }
-									checked={ Boolean( pllForceHome ) }
-									onChange={ ( val ) =>
-										setAttributes( { pllForceHome: val } )
-									}
-									__nextHasNoMarginBottom={ true }
-								/>
-							</div>
-
-							<div style={ { marginTop: '10px' } }>
-								<ToggleControl
-									label={ __(
-										'Hide Languages Missing Translation',
-										'elementary-blocks'
-									) }
-									checked={ Boolean( pllHideUntranslated ) }
-									onChange={ ( val ) =>
-										setAttributes( {
-											pllHideUntranslated: val,
-										} )
-									}
-									__nextHasNoMarginBottom={ true }
-								/>
-							</div>
-
-							<div style={ { marginTop: '10px' } }>
-								<ToggleControl
-									label={ __(
-										'Hide Languages with No Published Posts',
-										'elementary-blocks'
-									) }
-									checked={ Boolean( pllHideEmpty ) }
-									onChange={ ( val ) =>
-										setAttributes( { pllHideEmpty: val } )
-									}
-									__nextHasNoMarginBottom={ true }
-								/>
-							</div>
-						</div>
-					) : (
-						<div className="eb-lang-manual-list">
-							{ safeManualItems.map( ( item, idx ) => (
-								<div key={ idx } className="eb-lang-manual-card">
-									<div className="eb-lang-manual-card__header">
-										<span className="eb-lang-manual-card__badge">
-											{ item.code || `#${ idx + 1 }` }
-											{ item.isCurrent
-												? ` · ${ __(
-														'Active',
-														'elementary-blocks'
-												  ) }`
-												: '' }
-										</span>
-										<div className="eb-lang-manual-card__actions">
-											<button
-												type="button"
-												className="eb-lang-mini-btn"
-												disabled={ idx === 0 }
-												onClick={ () =>
-													moveManualItem( idx, -1 )
-												}
-												aria-label={ __(
-													'Move up',
-													'elementary-blocks'
-												) }
-											>
-												↑
-											</button>
-											<button
-												type="button"
-												className="eb-lang-mini-btn"
-												disabled={
-													idx ===
-													safeManualItems.length - 1
-												}
-												onClick={ () =>
-													moveManualItem( idx, 1 )
-												}
-												aria-label={ __(
-													'Move down',
-													'elementary-blocks'
-												) }
-											>
-												↓
-											</button>
-											<button
-												type="button"
-												className="eb-lang-mini-btn is-danger"
-												disabled={
-													safeManualItems.length <= 1
-												}
-												onClick={ () =>
-													removeManualItem( idx )
-												}
-												aria-label={ __(
-													'Remove language',
-													'elementary-blocks'
-												) }
-											>
-												×
-											</button>
-										</div>
-									</div>
-
-									<div className="eb-lang-manual-card__row-2">
-										<TextControl
-											label={ __(
-												'Code',
+					<div className="eb-lang-manual-list">
+						{ safeManualItems.map( ( item, idx ) => (
+							<div key={ idx } className="eb-lang-manual-card">
+								<div className="eb-lang-manual-card__header">
+									<span className="eb-lang-manual-card__badge">
+										{ item.code || `#${ idx + 1 }` }
+										{ item.isCurrent
+											? ` · ${
+													isAutoDetect
+														? __(
+																'Preview Active',
+																'elementary-blocks'
+														  )
+														: __(
+																'Active',
+																'elementary-blocks'
+														  )
+											  }`
+											: '' }
+									</span>
+									<div className="eb-lang-manual-card__actions">
+										<button
+											type="button"
+											className="eb-lang-mini-btn"
+											disabled={ idx === 0 }
+											onClick={ () =>
+												moveManualItem( idx, -1 )
+											}
+											aria-label={ __(
+												'Move up',
 												'elementary-blocks'
 											) }
-											value={ item.code }
-											placeholder="EN"
-											onChange={ ( val ) =>
-												updateManualItem( idx, {
-													code: val,
-												} )
+										>
+											↑
+										</button>
+										<button
+											type="button"
+											className="eb-lang-mini-btn"
+											disabled={
+												idx ===
+												safeManualItems.length - 1
 											}
-											__nextHasNoMarginBottom={ true }
-											__next40pxDefaultSize={ true }
-										/>
-										<TextControl
-											label={ __(
-												'Label',
+											onClick={ () =>
+												moveManualItem( idx, 1 )
+											}
+											aria-label={ __(
+												'Move down',
 												'elementary-blocks'
 											) }
-											value={ item.label }
-											placeholder="English"
-											onChange={ ( val ) =>
-												updateManualItem( idx, {
-													label: val,
-												} )
+										>
+											↓
+										</button>
+										<button
+											type="button"
+											className="eb-lang-mini-btn is-danger"
+											disabled={
+												safeManualItems.length <= 1
 											}
-											__nextHasNoMarginBottom={ true }
-											__next40pxDefaultSize={ true }
-										/>
+											onClick={ () =>
+												removeManualItem( idx )
+											}
+											aria-label={ __(
+												'Remove language',
+												'elementary-blocks'
+											) }
+										>
+											×
+										</button>
 									</div>
+								</div>
 
+								<div className="eb-lang-manual-card__row-2">
 									<TextControl
 										label={ __(
-											'Target URL',
+											'Code',
 											'elementary-blocks'
 										) }
-										value={ item.url }
-										placeholder="/en/"
+										value={ item.code }
+										placeholder="EN"
 										onChange={ ( val ) =>
 											updateManualItem( idx, {
-												url: val,
+												code: val,
 											} )
 										}
 										__nextHasNoMarginBottom={ true }
 										__next40pxDefaultSize={ true }
 									/>
+									<TextControl
+										label={ __(
+											'Label',
+											'elementary-blocks'
+										) }
+										value={ item.label }
+										placeholder="English"
+										onChange={ ( val ) =>
+											updateManualItem( idx, {
+												label: val,
+											} )
+										}
+										__nextHasNoMarginBottom={ true }
+										__next40pxDefaultSize={ true }
+									/>
+								</div>
 
-									<div className="eb-lang-manual-card__flag">
-										<span className="eb-lang-manual-card__sublabel">
-											{ __(
-												'Flag Icon',
-												'elementary-blocks'
-											) }
-										</span>
-										<FlagPickerControl
-											value={ item.flagCode }
-											flagsBaseUrl={
-												pllContext.flagsBaseUrl
-											}
-											onChange={ ( val ) =>
+								<TextControl
+									label={ __(
+										'Target URL / Slug',
+										'elementary-blocks'
+									) }
+									value={ item.url }
+									placeholder="/en/"
+									onChange={ ( val ) =>
+										updateManualItem( idx, {
+											url: val,
+										} )
+									}
+									__nextHasNoMarginBottom={ true }
+									__next40pxDefaultSize={ true }
+								/>
+
+								<div className="eb-lang-manual-card__flag">
+									<span className="eb-lang-manual-card__sublabel">
+										{ __(
+											'Flag Icon',
+											'elementary-blocks'
+										) }
+									</span>
+									<FlagPickerControl
+										value={ item.flagCode }
+										flagsBaseUrl={ flagsBaseUrl }
+										onChange={ ( val ) =>
+											updateManualItem( idx, {
+												flagCode: val,
+											} )
+										}
+									/>
+
+									<MediaUploadCheck>
+										<MediaUpload
+											onSelect={ ( media ) =>
 												updateManualItem( idx, {
-													flagCode: val,
+													customFlagId:
+														media?.id || 0,
+													customFlagUrl:
+														media?.sizes
+															?.thumbnail?.url ||
+														media?.url ||
+														'',
 												} )
 											}
-										/>
-
-										<MediaUploadCheck>
-											<MediaUpload
-												onSelect={ ( media ) =>
-													updateManualItem( idx, {
-														customFlagId:
-															media?.id || 0,
-														customFlagUrl:
-															media?.sizes
-																?.thumbnail
-																?.url ||
-															media?.url ||
-															'',
-													} )
-												}
-												allowedTypes={ [ 'image' ] }
-												value={ item.customFlagId }
-												render={ ( { open } ) => (
-													<div className="eb-lang-custom-flag-bar">
+											allowedTypes={ [ 'image' ] }
+											value={ item.customFlagId }
+											render={ ( { open } ) => (
+												<div className="eb-lang-custom-flag-bar">
+													<Button
+														variant="tertiary"
+														size="small"
+														onClick={ open }
+													>
+														{ item.customFlagId
+															? __(
+																	'Replace Custom Icon',
+																	'elementary-blocks'
+															  )
+															: __(
+																	'Upload Custom Icon',
+																	'elementary-blocks'
+															  ) }
+													</Button>
+													{ item.customFlagId > 0 && (
 														<Button
 															variant="tertiary"
 															size="small"
-															onClick={ open }
+															isDestructive={
+																true
+															}
+															onClick={ () =>
+																updateManualItem(
+																	idx,
+																	{
+																		customFlagId: 0,
+																		customFlagUrl:
+																			'',
+																	}
+																)
+															}
 														>
-															{ item.customFlagId
-																? __(
-																		'Replace Custom Icon',
-																		'elementary-blocks'
-																  )
-																: __(
-																		'Upload Custom Icon',
-																		'elementary-blocks'
-																  ) }
+															{ __(
+																'Clear',
+																'elementary-blocks'
+															) }
 														</Button>
-														{ item.customFlagId >
-															0 && (
-															<Button
-																variant="tertiary"
-																size="small"
-																isDestructive={
-																	true
-																}
-																onClick={ () =>
-																	updateManualItem(
-																		idx,
-																		{
-																			customFlagId: 0,
-																			customFlagUrl:
-																				'',
-																		}
-																	)
-																}
-															>
-																{ __(
-																	'Clear',
-																	'elementary-blocks'
-																) }
-															</Button>
-														) }
-													</div>
-												) }
-											/>
-										</MediaUploadCheck>
-									</div>
-
-									<div className="eb-lang-manual-card__toggles">
-										<ToggleControl
-											label={ __(
-												'Current Page Language',
-												'elementary-blocks'
+													) }
+												</div>
 											) }
-											checked={ item.isCurrent }
-											onChange={ ( val ) =>
-												updateManualItem( idx, {
-													isCurrent: val,
-												} )
-											}
-											__nextHasNoMarginBottom={ true }
 										/>
-										<ToggleControl
-											label={ __(
-												'Open in New Tab',
-												'elementary-blocks'
-											) }
-											checked={ item.openInNewTab }
-											onChange={ ( val ) =>
-												updateManualItem( idx, {
-													openInNewTab: val,
-												} )
-											}
-											__nextHasNoMarginBottom={ true }
-										/>
-									</div>
+									</MediaUploadCheck>
 								</div>
-							) ) }
 
-							<Button
-								variant="secondary"
-								onClick={ addManualItem }
-								className="eb-lang-add-btn"
-							>
-								{ __( '+ Add Language', 'elementary-blocks' ) }
-							</Button>
-						</div>
-					) }
+								<div className="eb-lang-manual-card__toggles">
+									<ToggleControl
+										label={
+											isAutoDetect
+												? __(
+														'Default / Editor Preview Active',
+														'elementary-blocks'
+												  )
+												: __(
+														'Current Page Language',
+														'elementary-blocks'
+												  )
+										}
+										checked={ item.isCurrent }
+										onChange={ ( val ) =>
+											updateManualItem( idx, {
+												isCurrent: val,
+											} )
+										}
+										__nextHasNoMarginBottom={ true }
+									/>
+									<ToggleControl
+										label={ __(
+											'Open in New Tab',
+											'elementary-blocks'
+										) }
+										checked={ item.openInNewTab }
+										onChange={ ( val ) =>
+											updateManualItem( idx, {
+												openInNewTab: val,
+											} )
+										}
+										__nextHasNoMarginBottom={ true }
+									/>
+								</div>
+							</div>
+						) ) }
+
+						<Button
+							variant="secondary"
+							onClick={ addManualItem }
+							className="eb-lang-add-btn"
+						>
+							{ __( '+ Add Language', 'elementary-blocks' ) }
+						</Button>
+					</div>
 				</PanelBody>
 
 				<PanelBody
@@ -1911,227 +1666,238 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						options={ btnStateOptions }
 					/>
 
-					<div className="eb-color-group">
-						{ btnStateTab === 'normal' && (
-							<>
-								<ThemeColorControl
-									label={ __(
-										'Text Color',
-										'elementary-blocks'
-									) }
-									value={ btnTextColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( { btnTextColor: val } )
-									}
-								/>
-								<ThemeColorControl
-									label={ __(
-										'Background',
-										'elementary-blocks'
-									) }
-									value={ btnBgColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( { btnBgColor: val } )
-									}
-								/>
-								<ThemeColorControl
-									label={ __(
-										'Border Color',
-										'elementary-blocks'
-									) }
-									value={ btnBorderColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( { btnBorderColor: val } )
-									}
-								/>
-							</>
-						) }
-
-						{ btnStateTab === 'hover' && (
-							<>
-								<ThemeColorControl
-									label={ __(
-										'Hover Text Color',
-										'elementary-blocks'
-									) }
-									value={ btnHoverTextColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( {
-											btnHoverTextColor: val,
-										} )
-									}
-								/>
-								<ThemeColorControl
-									label={ __(
-										'Hover Background',
-										'elementary-blocks'
-									) }
-									value={ btnHoverBgColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( {
-											btnHoverBgColor: val,
-										} )
-									}
-								/>
-								<ThemeColorControl
-									label={ __(
-										'Hover Border Color',
-										'elementary-blocks'
-									) }
-									value={ btnHoverBorderColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( {
-											btnHoverBorderColor: val,
-										} )
-									}
-								/>
-							</>
-						) }
-
-						{ btnStateTab === 'active' && anyInline && (
-							<>
-								<ThemeColorControl
-									label={ __(
-										'Active Text (Inline)',
-										'elementary-blocks'
-									) }
-									value={ inlineActiveTextColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( {
-											inlineActiveTextColor: val,
-										} )
-									}
-								/>
-								<ThemeColorControl
-									label={ __(
-										'Active Background',
-										'elementary-blocks'
-									) }
-									value={ inlineActiveBgColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( {
-											inlineActiveBgColor: val,
-										} )
-									}
-								/>
-								<ThemeColorControl
-									label={ __(
-										'Active Border',
-										'elementary-blocks'
-									) }
-									value={ inlineActiveBorderColor }
-									defaultValue=""
-									palettes={ colorPalettes }
-									onChange={ ( val ) =>
-										setAttributes( {
-											inlineActiveBorderColor: val,
-										} )
-									}
-								/>
-							</>
-						) }
-
-						{ btnStateTab === 'drawer' && (
-							<>
-								<ToggleControl
-									label={ __(
-										'Adapt Inside Mobile Nav Drawer',
-										'elementary-blocks'
-									) }
-									help={ __(
-										'Automatically adapts button colors to the open core/navigation mobile overlay so light header buttons stay legible on light drawers.',
-										'elementary-blocks'
-									) }
-									checked={ Boolean( adaptMobileDrawer ) }
-									onChange={ ( val ) =>
-										setAttributes( {
-											adaptMobileDrawer: val,
-										} )
-									}
-									__nextHasNoMarginBottom={ true }
-								/>
-								{ adaptMobileDrawer && (
-									<>
-										<ThemeColorControl
-											label={ __(
-												'Drawer Text',
-												'elementary-blocks'
-											) }
-											value={ drawerTextColor }
-											defaultValue=""
-											palettes={ colorPalettes }
-											onChange={ ( val ) =>
-												setAttributes( {
-													drawerTextColor: val,
-												} )
-											}
-										/>
-										<ThemeColorControl
-											label={ __(
-												'Drawer Background',
-												'elementary-blocks'
-											) }
-											value={ drawerBgColor }
-											defaultValue=""
-											palettes={ colorPalettes }
-											onChange={ ( val ) =>
-												setAttributes( {
-													drawerBgColor: val,
-												} )
-											}
-										/>
-										<ThemeColorControl
-											label={ __(
-												'Drawer Border',
-												'elementary-blocks'
-											) }
-											value={ drawerBorderColor }
-											defaultValue=""
-											palettes={ colorPalettes }
-											onChange={ ( val ) =>
-												setAttributes( {
-													drawerBorderColor: val,
-												} )
-											}
-										/>
-									</>
-								) }
-							</>
-						) }
-
-						{ anyInline && inlineSeparator !== 'none' && (
-							<ThemeColorControl
+					{ btnStateTab === 'drawer' && (
+						<div style={ { marginBottom: '12px' } }>
+							<ToggleControl
 								label={ __(
-									'Separator Color',
+									'Adapt Inside Mobile Nav Drawer',
 									'elementary-blocks'
 								) }
-								value={ inlineSeparatorColor }
-								defaultValue=""
-								palettes={ colorPalettes }
+								help={ __(
+									'Automatically adapts button colors to the open core/navigation mobile overlay so light header buttons stay legible on light drawers.',
+									'elementary-blocks'
+								) }
+								checked={ Boolean( adaptMobileDrawer ) }
 								onChange={ ( val ) =>
 									setAttributes( {
-										inlineSeparatorColor: val,
+										adaptMobileDrawer: val,
 									} )
 								}
+								__nextHasNoMarginBottom={ true }
 							/>
-						) }
-					</div>
+						</div>
+					) }
+
+					{ ( btnStateTab !== 'drawer' || adaptMobileDrawer ) && (
+						<div
+							className="eb-color-group"
+							style={ { marginBottom: 0 } }
+						>
+							{ btnStateTab === 'normal' && (
+								<>
+									<ThemeColorControl
+										label={ __(
+											'Text Color',
+											'elementary-blocks'
+										) }
+										value={ btnTextColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												btnTextColor: val,
+											} )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Background',
+											'elementary-blocks'
+										) }
+										value={ btnBgColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( { btnBgColor: val } )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Border Color',
+											'elementary-blocks'
+										) }
+										value={ btnBorderColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												btnBorderColor: val,
+											} )
+										}
+									/>
+									{ anyInline &&
+										inlineSeparator !== 'none' && (
+											<ThemeColorControl
+												label={ __(
+													'Separator Color',
+													'elementary-blocks'
+												) }
+												value={ inlineSeparatorColor }
+												defaultValue=""
+												palettes={ colorPalettes }
+												onChange={ ( val ) =>
+													setAttributes( {
+														inlineSeparatorColor:
+															val,
+													} )
+												}
+											/>
+										) }
+								</>
+							) }
+
+							{ btnStateTab === 'hover' && (
+								<>
+									<ThemeColorControl
+										label={ __(
+											'Hover Text Color',
+											'elementary-blocks'
+										) }
+										value={ btnHoverTextColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												btnHoverTextColor: val,
+											} )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Hover Background',
+											'elementary-blocks'
+										) }
+										value={ btnHoverBgColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												btnHoverBgColor: val,
+											} )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Hover Border Color',
+											'elementary-blocks'
+										) }
+										value={ btnHoverBorderColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												btnHoverBorderColor: val,
+											} )
+										}
+									/>
+								</>
+							) }
+
+							{ btnStateTab === 'active' && anyInline && (
+								<>
+									<ThemeColorControl
+										label={ __(
+											'Active Text (Inline)',
+											'elementary-blocks'
+										) }
+										value={ inlineActiveTextColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												inlineActiveTextColor: val,
+											} )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Active Background',
+											'elementary-blocks'
+										) }
+										value={ inlineActiveBgColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												inlineActiveBgColor: val,
+											} )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Active Border',
+											'elementary-blocks'
+										) }
+										value={ inlineActiveBorderColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												inlineActiveBorderColor: val,
+											} )
+										}
+									/>
+								</>
+							) }
+
+							{ btnStateTab === 'drawer' && adaptMobileDrawer && (
+								<>
+									<ThemeColorControl
+										label={ __(
+											'Drawer Text',
+											'elementary-blocks'
+										) }
+										value={ drawerTextColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												drawerTextColor: val,
+											} )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Drawer Background',
+											'elementary-blocks'
+										) }
+										value={ drawerBgColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												drawerBgColor: val,
+											} )
+										}
+									/>
+									<ThemeColorControl
+										label={ __(
+											'Drawer Border',
+											'elementary-blocks'
+										) }
+										value={ drawerBorderColor }
+										defaultValue=""
+										palettes={ colorPalettes }
+										onChange={ ( val ) =>
+											setAttributes( {
+												drawerBorderColor: val,
+											} )
+										}
+									/>
+								</>
+							) }
+						</div>
+					) }
 				</PanelBody>
 
 				{ anyDropdown && (
@@ -2391,7 +2157,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							] }
 						/>
 
-						<div className="eb-color-group">
+						<div
+							className="eb-color-group"
+							style={ { marginBottom: 0 } }
+						>
 							{ ddStateTab === 'normal' && (
 								<ThemeColorControl
 									label={ __(
@@ -2507,10 +2276,12 @@ export default function Edit( { attributes, setAttributes, context } ) {
 										<svg
 											viewBox="0 0 24 24"
 											fill="none"
+											style={ { fill: 'none' } }
 											xmlns="http://www.w3.org/2000/svg"
 										>
 											<path
 												d="M6 9L12 15L18 9"
+												fill="none"
 												stroke="currentColor"
 												strokeWidth={
 													chevronStrokeWidth

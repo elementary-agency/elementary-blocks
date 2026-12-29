@@ -249,12 +249,12 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_text' ) ) {
 		);
 
 		// Resolve destination link first so we know whether inner HTML must strip nested <a> tags.
-		$link_mode   = elementary_blocks_sanitize_enum(
+		$link_mode     = elementary_blocks_sanitize_enum(
 			$attributes['linkMode'] ?? 'none',
 			array( 'none', 'static', 'meta' ),
 			'none'
 		);
-		$link_scheme = elementary_blocks_sanitize_enum(
+		$link_scheme   = elementary_blocks_sanitize_enum(
 			$attributes['linkScheme'] ?? 'auto',
 			array( 'auto', 'mailto', 'tel' ),
 			'auto'
@@ -303,12 +303,18 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_text' ) ) {
 			'u'      => array(),
 			's'      => array(),
 			'del'    => array(),
-			'mark'   => array( 'class' => true ),
+			'mark'   => array(
+				'class' => true,
+				'style' => true,
+			),
 			'code'   => array(),
 			'sub'    => array(),
 			'sup'    => array(),
 			'br'     => array(),
-			'span'   => array( 'class' => true ),
+			'span'   => array(
+				'class' => true,
+				'style' => true,
+			),
 		);
 
 		$value_html = '';
@@ -448,7 +454,7 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_text' ) ) {
 
 		$composed_inner = $has_affix
 			? $prefix_html . '<span class="eb-dyntext__value">' . $value_html . '</span>' . $suffix_html
-			: $value_html;
+			: '<span class="eb-dyntext__value">' . $value_html . '</span>';
 
 		// Display Role, Semantic Tag and Width Context.
 		$display_role = elementary_blocks_sanitize_enum(
@@ -602,11 +608,11 @@ if ( ! function_exists( 'elementary_blocks_render_dynamic_text' ) ) {
 		}
 
 		if ( ! empty( $attributes['enableBorder'] ) ) {
-			$border_w                        = elementary_blocks_clamp_int( $attributes['borderWidth'] ?? 1, 1, 0, 16 );
-			$border_r                        = elementary_blocks_clamp_int( $attributes['borderRadius'] ?? 8, 8, 0, 999 );
-			$border_c                        = elementary_blocks_sanitize_css_color( $attributes['borderColor'] ?? '', 'currentColor' );
-			$border_ch                       = elementary_blocks_sanitize_css_color( $attributes['borderHoverColor'] ?? '', '' );
-			$wrapper_classes[]               = 'eb-dyntext--has-border';
+			$border_w                          = elementary_blocks_clamp_int( $attributes['borderWidth'] ?? 1, 1, 0, 16 );
+			$border_r                          = elementary_blocks_clamp_int( $attributes['borderRadius'] ?? 8, 8, 0, 999 );
+			$border_c                          = elementary_blocks_sanitize_css_color( $attributes['borderColor'] ?? '', 'currentColor' );
+			$border_ch                         = elementary_blocks_sanitize_css_color( $attributes['borderHoverColor'] ?? '', '' );
+			$wrapper_classes[]                 = 'eb-dyntext--has-border';
 			$style_vars['--eb-dyntext-bw']     = $border_w . 'px';
 			$style_vars['--eb-dyntext-radius'] = $border_r . 'px';
 			$style_vars['--eb-dyntext-border'] = $border_c;

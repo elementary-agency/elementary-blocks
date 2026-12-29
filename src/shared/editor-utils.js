@@ -2,6 +2,27 @@ import { __ } from '@wordpress/i18n';
 import { useMemo, useCallback } from '@wordpress/element';
 import { useSelect, useRegistry } from '@wordpress/data';
 
+const WP_CORE_FALLBACK_DEFAULTS = [
+	{ name: __( 'Black', 'elementary-blocks' ), color: '#000000' },
+	{ name: __( 'Cyan bluish gray', 'elementary-blocks' ), color: '#abb8c3' },
+	{ name: __( 'White', 'elementary-blocks' ), color: '#ffffff' },
+	{ name: __( 'Pale pink', 'elementary-blocks' ), color: '#f78da7' },
+	{ name: __( 'Vivid red', 'elementary-blocks' ), color: '#cf2e2e' },
+	{
+		name: __( 'Luminous vivid orange', 'elementary-blocks' ),
+		color: '#ff6900',
+	},
+	{
+		name: __( 'Luminous vivid amber', 'elementary-blocks' ),
+		color: '#fcb900',
+	},
+	{ name: __( 'Light green cyan', 'elementary-blocks' ), color: '#7bdcb5' },
+	{ name: __( 'Vivid green cyan', 'elementary-blocks' ), color: '#00d084' },
+	{ name: __( 'Pale cyan blue', 'elementary-blocks' ), color: '#8ed1fc' },
+	{ name: __( 'Vivid cyan blue', 'elementary-blocks' ), color: '#0693e3' },
+	{ name: __( 'Vivid purple', 'elementary-blocks' ), color: '#9b51e0' },
+];
+
 export function isTransparentColor( colorValue ) {
 	if ( ! colorValue ) {
 		return true;
@@ -66,8 +87,8 @@ export function buildEditorColorPalettes( blockEditorSettings ) {
 	};
 
 	const themeOrigins = normalizeList( rawFeaturesPalette.theme );
-	const customOrigins = normalizeList( rawFeaturesPalette.custom );
 	const defaultOrigins = normalizeList( rawFeaturesPalette.default );
+	const customOrigins = normalizeList( rawFeaturesPalette.custom );
 	const legacyColors = normalizeList( blockEditorSettings?.colors );
 
 	const themePalette =
@@ -81,28 +102,10 @@ export function buildEditorColorPalettes( blockEditorSettings ) {
 		( c ) => ! knownColors.has( c.color.toLowerCase() )
 	);
 	const customPalette = [ ...customOrigins, ...extraLegacy ];
-
-	const essentialDefaults = [
-		{ name: __( 'Transparent', 'elementary-blocks' ), color: 'transparent' },
-		{ name: __( 'White', 'elementary-blocks' ), color: '#FFFFFF' },
-		{ name: __( 'Soft Surface', 'elementary-blocks' ), color: '#F8FAFC' },
-		{ name: __( 'Light Gray', 'elementary-blocks' ), color: '#E5E7EB' },
-		{ name: __( 'Medium Gray', 'elementary-blocks' ), color: '#9CA3AF' },
-		{ name: __( 'Dark Gray', 'elementary-blocks' ), color: '#374151' },
-		{ name: __( 'Near Black', 'elementary-blocks' ), color: '#111827' },
-	];
-
-	const seenDefaults = new Set(
-		essentialDefaults.map( ( c ) => c.color.toLowerCase() )
-	);
-	const mergedDefaults = [ ...essentialDefaults ];
-	defaultOrigins.forEach( ( item ) => {
-		const lower = item.color.toLowerCase();
-		if ( ! seenDefaults.has( lower ) ) {
-			seenDefaults.add( lower );
-			mergedDefaults.push( item );
-		}
-	} );
+	const defaultPalette =
+		defaultOrigins.length > 0
+			? defaultOrigins
+			: WP_CORE_FALLBACK_DEFAULTS;
 
 	const groups = [];
 	if ( themePalette.length > 0 ) {
@@ -111,16 +114,18 @@ export function buildEditorColorPalettes( blockEditorSettings ) {
 			colors: themePalette,
 		} );
 	}
+	if ( defaultPalette.length > 0 ) {
+		groups.push( {
+			name: __( 'Default', 'elementary-blocks' ),
+			colors: defaultPalette,
+		} );
+	}
 	if ( customPalette.length > 0 ) {
 		groups.push( {
 			name: __( 'Custom', 'elementary-blocks' ),
 			colors: customPalette,
 		} );
 	}
-	groups.push( {
-		name: __( 'Default', 'elementary-blocks' ),
-		colors: mergedDefaults,
-	} );
 
 	return groups;
 }

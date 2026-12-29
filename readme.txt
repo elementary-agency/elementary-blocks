@@ -4,7 +4,7 @@ Tags: gutenberg, fse, gallery, tabs, timeline
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,9 +24,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 4. **Elementary Timeline (`elementary/timeline` + `elementary/timeline-item`)** — Zero-JS responsive InnerBlocks milestone and schedule timeline transforming per device between **Horizontal Alternating (Zigzag)**, **Horizontal Single-Side (Above or Below Line)**, **Horizontal CSS Scroll-Snap Swipe** with mandatory next-stop peek, **Vertical Left Line** and **Vertical Center Alternating** layouts with framed or editorial unframed surfaces and custom step badges.
 5. **Elementary Marquee (`elementary/marquee`)** — Zero-JS GPU-accelerated CSS infinite horizontal container for typographic slogans, announcement bars and grayscale client logo tickers featuring accessible `aria-hidden` track cloning, optional auto-separators, soft edge fade masks, pause on hover/focus, `prefers-reduced-motion` protection and whole-strip overlay links.
 6. **Elementary Form (`elementary/form`)** — Visual FSE styler for **Contact Form 7** featuring four-layer **WordPress Font Library** typography, responsive multi-column layout helpers, Cloudflare Turnstile spacing cleanup and editor preview, Outlined / Underline / Soft Filled style variations and a live validation state simulator.
-7. **Elementary Dynamic Image (`elementary/dynamic-image`)** — Adjustable responsive picture frame supporting both **Media Library** and **Dynamic Post Meta** sources inside FSE templates and Query Loops with percentage container widths, per-device height modes (Original, Aspect Ratio, Custom `px` / `vh` / `svh` and Fill Container), focal point control, Safari-safe rounded hover zoom, color overlays, captions, Lightbox and entrance motion.
+7. **Elementary Dynamic Image (`elementary/dynamic-image`)** — Adjustable responsive picture frame supporting both **Media Library** and **Dynamic Post Meta** sources inside FSE templates and Query Loops with container-aware alignment, percentage container widths, per-device height modes (Original, Aspect Ratio, Custom `px` / `vh` / `svh` and Fill Container), focal point control, Safari-safe rounded hover zoom, color overlays, captions, Lightbox and entrance motion.
 8. **Elementary Dynamic Text (`elementary/dynamic-text`)** — Theme-native FSE heading (`h1`–`h6`), paragraph, inline badge and `.wp-element-button` block supporting static rich copy, public **Post Meta**, **Term Meta** and contextual **Query Loop Shortcodes** with prefix/suffix formatting, boolean labels, empty-field hiding and entrance motion.
-9. **Elementary Language Switcher (`elementary/language-switcher`)** — Header and direct `core/navigation` switcher supporting standalone **Manual Links** or automatic **Polylang** synchronization, per-device **Dropdown / Single Button / Inline List** modes, adaptive navigation and mobile overlay drawer color inheritance, WordPress Font Library typography and 62 bundled local SVG flags.
+9. **Elementary Language Switcher (`elementary/language-switcher`)** — Standalone FSE header and direct `core/navigation` switcher with boundary-safe **Auto-Detect Active Language from URL** slug matching (compatible with Polylang, WPML, TranslatePress, Multisite or custom language directories), per-device **Dropdown / Single Button / Inline List** modes, adaptive navigation and mobile overlay drawer color inheritance, WordPress Font Library typography and 62 bundled local SVG flags.
 
 = Architecture Highlights =
 
@@ -34,7 +34,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * **Top-Level Modular Block Manager:** Enable or disable individual blocks from the **Elementary Blocks** admin menu (positioned right below Spectra Blocks when active). Disabled blocks are unregistered on initialization and load zero editor or frontend assets.
 * **Conditional Frontend Assets:** Static blocks—including **Elementary Timeline** and **Elementary Marquee**—enqueue 0 KB of frontend JavaScript. Shared **Swiper**, **Lightbox** and **Entrance Motion** engines are loaded strictly on pages where those interactive features are active.
 * **Theme-First FSE Inheritance:** Override-only CSS custom properties preserve your active `theme.json` typography, color palettes and button styles until explicitly customized.
-* **Core & Spectra Container Compatibility:** Responsive container width controls (D / T / M) and flex/grid overflow guards work cleanly inside WordPress core Group, Row, Stack and Grid blocks as well as Spectra Blocks Containers.
+* **Core & Spectra Container Compatibility:** Responsive container width controls (D / T / M), container-aware alignment and flex/grid overflow guards work cleanly inside WordPress core Group, Row, Stack and Grid blocks as well as Spectra Blocks Containers.
 * **Server-Side Dynamic PHP Rendering:** Clean `render.php` output keeps post content free of fragile static markup and avoids block validation errors across updates.
 
 Elementary Blocks is an independent plugin and is not affiliated with or endorsed by Contact Form 7, Polylang, Advanced Custom Fields, Meta Box or Spectra.
@@ -72,12 +72,19 @@ Yes. Every block, per-device layout mode and dynamic data source in Elementary B
 No. When you turn off a block in the **Elementary Blocks** admin menu, it is not registered on `init` and loads zero editor or frontend files.
 
 = Does Elementary Blocks require Contact Form 7, Polylang or custom field plugins? =
-No. Every block works independently without hard plugin dependencies. **Elementary Form** displays a setup prompt only if Contact Form 7 is inactive, **Elementary Language Switcher** runs standalone in Manual Links mode or syncs automatically when Polylang is active and **Elementary Dynamic Image** / **Elementary Dynamic Text** read native WordPress post or term meta out of the box.
+No. Every block works independently without hard plugin dependencies. **Elementary Form** displays a setup prompt only if Contact Form 7 is inactive, **Elementary Language Switcher** runs standalone using target language URLs/slugs with automatic active URL prefix detection and **Elementary Dynamic Image** / **Elementary Dynamic Text** read native WordPress post or term meta out of the box.
 
 = Do entrance animations affect Largest Contentful Paint (LCP)? =
 Entrance animations default to **None** (0 KB frontend JS and CSS). When enabled on below-the-fold elements, animations use GPU-accelerated `opacity` and `transform` properties with `prefers-reduced-motion` support to avoid layout shifts. Keep entrance animations disabled on above-the-fold hero elements for optimal LCP timing.
 
 == Changelog ==
+
+= 1.3.1 =
+* Improved **Elementary Dynamic Image (`elementary/dynamic-image`)** to respect parent Flex, Grid and Spectra Container horizontal alignment (`Inherit` by default) instead of forcing centered auto margins, plus added optional per-device `Left / Center / Right` alignment overrides.
+* Fixed **Elementary Dynamic Text (`elementary/dynamic-text`)** text and heading color specificity inside Spectra Containers and FSE themes, promoted the **Color** panel to the top of the Styles tab and enabled inline RichText highlight colors (`core/text-color`).
+* Standardized **ThemeColorControl** across all Elementary blocks with a native WordPress / Spectra compact color indicator list and `Theme / Default / Custom` popover picker.
+* Redesigned all **Elementary** block inserter icons with a minimal `1.5px` monochrome stroke system and explicit `fill="none"` SVG guards to prevent solid black fills in the Gutenberg inserter.
+* Simplified **Elementary Language Switcher (`elementary/language-switcher`)** to a zero-dependency standalone URL/slug architecture with boundary-safe **Auto-Detect Active Language from URL** matching, preventing inverted active/target language states in FSE headers.
 
 = 1.3.0 =
 * Added **Elementary Timeline (`elementary/timeline` + `elementary/timeline-item`)** with zero frontend JavaScript, per-device switching across Horizontal Alternating (Zigzag), Horizontal Single-Side, Horizontal CSS Scroll-Snap Swipe with mandatory next-stop peek and Vertical layouts, framed or editorial unframed surfaces, numbered or custom step badges and optional entrance motion.
@@ -102,5 +109,5 @@ Entrance animations default to **None** (0 KB frontend JS and CSS). When enabled
 
 == Upgrade Notice ==
 
-= 1.3.0 =
-Adds the zero-JS Elementary Timeline and Elementary Marquee blocks, introduces Asymmetric Alternating Ratios for Elementary Gallery carousels and updates the admin sidebar menu icon.
+= 1.3.1 =
+Fixes Dynamic Image parent container alignment and Dynamic Text color specificity, introduces native WordPress-style color popovers and minimal monochrome block icons across all blocks, and upgrades Language Switcher with standalone URL slug auto-detection.

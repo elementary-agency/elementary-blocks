@@ -54,6 +54,7 @@ const INLINE_FORMATS_WITH_LINK = [
 	'core/bold',
 	'core/italic',
 	'core/link',
+	'core/text-color',
 	'core/strikethrough',
 	'core/code',
 	'core/subscript',
@@ -63,6 +64,7 @@ const INLINE_FORMATS_WITH_LINK = [
 const INLINE_FORMATS_NO_LINK = [
 	'core/bold',
 	'core/italic',
+	'core/text-color',
 	'core/strikethrough',
 	'core/code',
 	'core/subscript',
@@ -150,7 +152,9 @@ function normalizeFontSizeCss( rawVal ) {
 	if ( ! trimmed ) {
 		return '';
 	}
-	if ( /^var\(\s*--wp--preset--font-size--[a-zA-Z0-9_-]+\s*\)$/.test( trimmed ) ) {
+	if (
+		/^var\(\s*--wp--preset--font-size--[a-zA-Z0-9_-]+\s*\)$/.test( trimmed )
+	) {
 		return trimmed;
 	}
 	if ( /^\d+(?:\.\d+)?$/.test( trimmed ) ) {
@@ -393,10 +397,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 			return {
 				text:
 					cleanSc ||
-					__(
-						'[Enter shortcode in sidebar]',
-						'elementary-blocks'
-					),
+					__( '[Enter shortcode in sidebar]', 'elementary-blocks' ),
 				isPlaceholder: ! cleanSc,
 				badge: __( 'Shortcode', 'elementary-blocks' ),
 			};
@@ -440,7 +441,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 				};
 			}
 
-			if ( emptyBehavior === 'fallback' && ( fallbackText || '' ).trim() ) {
+			if (
+				emptyBehavior === 'fallback' &&
+				( fallbackText || '' ).trim()
+			) {
 				return {
 					text: fallbackText.trim(),
 					isPlaceholder: false,
@@ -541,9 +545,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		styleVars[ '--eb-dyntext-lh' ] = lineHeight.trim();
 	}
 	if ( ( letterSpacing || '' ).trim() ) {
-		styleVars[ '--eb-dyntext-ls' ] = normalizeLetterSpacingInput(
-			letterSpacing
-		);
+		styleVars[ '--eb-dyntext-ls' ] =
+			normalizeLetterSpacingInput( letterSpacing );
 	}
 	if ( textTransform ) {
 		styleVars[ '--eb-dyntext-tt' ] = textTransform;
@@ -1429,10 +1432,120 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 			<InspectorControls group="styles">
 				<PanelBody
-					title={ __(
-						'Typography Overrides',
-						'elementary-blocks'
+					title={ __( 'Color', 'elementary-blocks' ) }
+					initialOpen={ true }
+				>
+					<StateTabs
+						value={ colorStateTab }
+						onChange={ setColorStateTab }
+						options={ [
+							{
+								label: __( 'Normal', 'elementary-blocks' ),
+								value: 'normal',
+							},
+							{
+								label: __( 'Hover', 'elementary-blocks' ),
+								value: 'hover',
+							},
+						] }
+						ariaLabel={ __(
+							'Text and background color state',
+							'elementary-blocks'
+						) }
+					/>
+
+					{ colorStateTab === 'normal' ? (
+						<div
+							className="eb-color-group"
+							style={ { marginBottom: 0 } }
+						>
+							<ThemeColorControl
+								label={ __( 'Text', 'elementary-blocks' ) }
+								value={ textColor }
+								defaultValue=""
+								palettes={ palettes }
+								onChange={ ( val ) =>
+									setAttributes( { textColor: val } )
+								}
+							/>
+							<ThemeColorControl
+								label={ __(
+									'Background',
+									'elementary-blocks'
+								) }
+								value={ bgColor }
+								defaultValue=""
+								palettes={ palettes }
+								onChange={ ( val ) =>
+									setAttributes( { bgColor: val } )
+								}
+							/>
+							{ enableBorder && (
+								<ThemeColorControl
+									label={ __(
+										'Border',
+										'elementary-blocks'
+									) }
+									value={ borderColor }
+									defaultValue=""
+									palettes={ palettes }
+									onChange={ ( val ) =>
+										setAttributes( { borderColor: val } )
+									}
+								/>
+							) }
+						</div>
+					) : (
+						<div
+							className="eb-color-group"
+							style={ { marginBottom: 0 } }
+						>
+							<ThemeColorControl
+								label={ __(
+									'Text Hover',
+									'elementary-blocks'
+								) }
+								value={ textHoverColor }
+								defaultValue=""
+								palettes={ palettes }
+								onChange={ ( val ) =>
+									setAttributes( { textHoverColor: val } )
+								}
+							/>
+							<ThemeColorControl
+								label={ __(
+									'Background Hover',
+									'elementary-blocks'
+								) }
+								value={ bgHoverColor }
+								defaultValue=""
+								palettes={ palettes }
+								onChange={ ( val ) =>
+									setAttributes( { bgHoverColor: val } )
+								}
+							/>
+							{ enableBorder && (
+								<ThemeColorControl
+									label={ __(
+										'Border Hover',
+										'elementary-blocks'
+									) }
+									value={ borderHoverColor }
+									defaultValue=""
+									palettes={ palettes }
+									onChange={ ( val ) =>
+										setAttributes( {
+											borderHoverColor: val,
+										} )
+									}
+								/>
+							) }
+						</div>
 					) }
+				</PanelBody>
+
+				<PanelBody
+					title={ __( 'Typography', 'elementary-blocks' ) }
 					initialOpen={ true }
 				>
 					<SelectControl
@@ -1459,9 +1572,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 								/>
 							}
 							value={
-								isCustomFs
-									? '__custom__'
-									: activeFsVal || ''
+								isCustomFs ? '__custom__' : activeFsVal || ''
 							}
 							options={ [
 								{
@@ -1697,123 +1808,12 @@ export default function Edit( { attributes, setAttributes, context } ) {
 				</PanelBody>
 
 				<PanelBody
-					title={ __( 'Colors, Box & Hover', 'elementary-blocks' ) }
+					title={ __(
+						'Box, Border & Effects',
+						'elementary-blocks'
+					) }
 					initialOpen={ false }
 				>
-					<StateTabs
-						value={ colorStateTab }
-						onChange={ setColorStateTab }
-						options={ [
-							{
-								label: __( 'Normal', 'elementary-blocks' ),
-								value: 'normal',
-							},
-							{
-								label: __( 'Hover', 'elementary-blocks' ),
-								value: 'hover',
-							},
-						] }
-						ariaLabel={ __(
-							'Text and box color state',
-							'elementary-blocks'
-						) }
-					/>
-
-					{ colorStateTab === 'normal' ? (
-						<div
-							style={ {
-								marginTop: '12px',
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '10px',
-							} }
-						>
-							<ThemeColorControl
-								label={ __(
-									'Text Color',
-									'elementary-blocks'
-								) }
-								value={ textColor }
-								defaultValue=""
-								palettes={ palettes }
-								onChange={ ( val ) =>
-									setAttributes( { textColor: val } )
-								}
-							/>
-							<ThemeColorControl
-								label={ __(
-									'Background Color',
-									'elementary-blocks'
-								) }
-								value={ bgColor }
-								defaultValue=""
-								palettes={ palettes }
-								onChange={ ( val ) =>
-									setAttributes( { bgColor: val } )
-								}
-							/>
-							<SelectControl
-								label={ __( 'Shadow', 'elementary-blocks' ) }
-								value={ shadowPreset || 'none' }
-								options={ SHADOW_OPTIONS }
-								onChange={ ( val ) =>
-									setAttributes( { shadowPreset: val } )
-								}
-								__nextHasNoMarginBottom={ true }
-								__next40pxDefaultSize={ true }
-							/>
-						</div>
-					) : (
-						<div
-							style={ {
-								marginTop: '12px',
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '10px',
-							} }
-						>
-							<ThemeColorControl
-								label={ __(
-									'Hover Text Color',
-									'elementary-blocks'
-								) }
-								value={ textHoverColor }
-								defaultValue=""
-								palettes={ palettes }
-								onChange={ ( val ) =>
-									setAttributes( { textHoverColor: val } )
-								}
-							/>
-							<ThemeColorControl
-								label={ __(
-									'Hover Background',
-									'elementary-blocks'
-								) }
-								value={ bgHoverColor }
-								defaultValue=""
-								palettes={ palettes }
-								onChange={ ( val ) =>
-									setAttributes( { bgHoverColor: val } )
-								}
-							/>
-							<SelectControl
-								label={ __(
-									'Hover Shadow',
-									'elementary-blocks'
-								) }
-								value={ hoverShadowPreset || 'none' }
-								options={ SHADOW_OPTIONS }
-								onChange={ ( val ) =>
-									setAttributes( { hoverShadowPreset: val } )
-								}
-								__nextHasNoMarginBottom={ true }
-								__next40pxDefaultSize={ true }
-							/>
-						</div>
-					) }
-
-					<hr className="eb-divider" />
-
 					<ToggleControl
 						label={ __(
 							'Custom Box Padding',
@@ -1927,11 +1927,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							</div>
 
 							<div
+								className="eb-color-group"
 								style={ {
 									marginTop: '12px',
-									display: 'flex',
-									flexDirection: 'column',
-									gap: '10px',
+									marginBottom: 0,
 								} }
 							>
 								<ThemeColorControl
@@ -1948,7 +1947,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 								/>
 								<ThemeColorControl
 									label={ __(
-										'Hover Border Color',
+										'Border Hover',
 										'elementary-blocks'
 									) }
 									value={ borderHoverColor }
@@ -1963,6 +1962,32 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							</div>
 						</>
 					) }
+
+					<hr className="eb-divider" />
+
+					<SelectControl
+						label={ __( 'Shadow', 'elementary-blocks' ) }
+						value={ shadowPreset || 'none' }
+						options={ SHADOW_OPTIONS }
+						onChange={ ( val ) =>
+							setAttributes( { shadowPreset: val } )
+						}
+						__nextHasNoMarginBottom={ true }
+						__next40pxDefaultSize={ true }
+					/>
+
+					<div style={ { marginTop: '12px' } }>
+						<SelectControl
+							label={ __( 'Hover Shadow', 'elementary-blocks' ) }
+							value={ hoverShadowPreset || 'none' }
+							options={ SHADOW_OPTIONS }
+							onChange={ ( val ) =>
+								setAttributes( { hoverShadowPreset: val } )
+							}
+							__nextHasNoMarginBottom={ true }
+							__next40pxDefaultSize={ true }
+						/>
+					</div>
 
 					<div style={ { marginTop: '14px' } }>
 						<ToggleControl

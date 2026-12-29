@@ -68,11 +68,10 @@ function elementary_blocks_get_modules(): array {
 			'dirs'        => array( 'dynamic-text' ),
 		),
 		'language-switcher' => array(
-			'title'          => __( 'Elementary Language Switcher', 'elementary-blocks' ),
-			'slug'           => 'elementary/language-switcher',
-			'description'    => __( 'FSE header and core/navigation language switcher with dropdown, button and inline modes, local SVG flags and optional Polylang sync.', 'elementary-blocks' ),
-			'dirs'           => array( 'language-switcher' ),
-			'check_polylang' => true,
+			'title'       => __( 'Elementary Language Switcher', 'elementary-blocks' ),
+			'slug'        => 'elementary/language-switcher',
+			'description' => __( 'Standalone FSE header and core/navigation language switcher with automatic URL slug detection, dropdown, button and inline modes, adaptive drawer colors and 62 local SVG flags.', 'elementary-blocks' ),
+			'dirs'        => array( 'language-switcher' ),
 		),
 	);
 }
@@ -315,7 +314,7 @@ function elementary_blocks_register_all(): void {
 add_action( 'init', 'elementary_blocks_register_all' );
 
 /**
- * Passes the local SVG flags base URL and Polylang status instantaneously to the Language Switcher editor script.
+ * Passes the local SVG flags base URL instantaneously to the Language Switcher editor script.
  */
 function elementary_blocks_enqueue_lang_editor_config(): void {
 	if ( ! elementary_blocks_is_module_active( 'language-switcher' ) ) {
@@ -328,8 +327,7 @@ function elementary_blocks_enqueue_lang_editor_config(): void {
 			$handle,
 			'window.elementaryBlocksLangConfig = ' . wp_json_encode(
 				array(
-					'flagsBaseUrl'   => ELEMENTARY_BLOCKS_URL . 'assets/flags/',
-					'polylangActive' => elementary_blocks_is_polylang_active(),
+					'flagsBaseUrl' => ELEMENTARY_BLOCKS_URL . 'assets/flags/',
 				)
 			) . ';',
 			'before'

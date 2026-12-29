@@ -150,6 +150,9 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		loadingMode,
 		constrainMaxWidth,
 		maxWidthPx,
+		alignDesktop,
+		alignTablet,
+		alignMobile,
 		aspectRatio,
 		objectFit,
 		focalPoint,
@@ -205,6 +208,11 @@ export default function Edit( { attributes, setAttributes, context } ) {
 			: metaKey && ! mediaId
 			? 'meta'
 			: 'media';
+
+	const activeAlignAttr = `align${ activeDevice }`;
+	const activeAlignVal = attributes[ activeAlignAttr ] || '';
+	const effAlignT = alignTablet || alignDesktop || '';
+	const effAlignM = alignMobile || effAlignT || '';
 
 	const legacyRatio =
 		aspectRatio && aspectRatio !== 'auto' ? aspectRatio : 'auto';
@@ -562,6 +570,9 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		widthClass,
 		isPlaceholder ? 'eb-dynimg--is-placeholder' : '',
 		constrainMaxWidth ? 'eb-dynimg--has-max-w' : '',
+		alignDesktop ? `eb-dynimg--align-d-${ alignDesktop }` : '',
+		effAlignT ? `eb-dynimg--align-t-${ effAlignT }` : '',
+		effAlignM ? `eb-dynimg--align-m-${ effAlignM }` : '',
 		`eb-dynimg--d-${ modeDesktop }`,
 		`eb-dynimg--t-${ modeTablet }`,
 		`eb-dynimg--m-${ modeMobile }`,
@@ -886,6 +897,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						activeDevice={ activeDevice }
 						onSelectDevice={ setPreviewDevice }
 						min={ 10 }
+						centered={ activeAlignVal === 'center' }
 					/>
 
 					<div style={ { marginTop: '14px' } }>
@@ -925,6 +937,45 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							/>
 						</div>
 					) }
+
+					<div style={ { marginTop: '14px', marginBottom: '6px' } }>
+						<ResponsiveLabel
+							label={ __( 'Alignment', 'elementary-blocks' ) }
+							activeDevice={ activeDevice }
+							onSelectDevice={ setPreviewDevice }
+						/>
+					</div>
+
+					<StateTabs
+						value={ activeAlignVal }
+						onChange={ ( val ) =>
+							setAttributes( {
+								[ activeAlignAttr ]: val,
+							} )
+						}
+						options={ [
+							{
+								label: __( 'Inherit', 'elementary-blocks' ),
+								value: '',
+							},
+							{
+								label: __( 'Left', 'elementary-blocks' ),
+								value: 'left',
+							},
+							{
+								label: __( 'Center', 'elementary-blocks' ),
+								value: 'center',
+							},
+							{
+								label: __( 'Right', 'elementary-blocks' ),
+								value: 'right',
+							},
+						] }
+						ariaLabel={ __(
+							'Responsive frame alignment',
+							'elementary-blocks'
+						) }
+					/>
 
 					<hr className="eb-divider" />
 
@@ -1729,12 +1780,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 					{ enableOverlay && (
 						<div
-							style={ {
-								marginTop: '12px',
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '10px',
-							} }
+							className="eb-color-group"
+							style={ { marginTop: '12px', marginBottom: 0 } }
 						>
 							<ThemeColorControl
 								label={ __(
@@ -1962,11 +2009,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 
 						{ captionStateTab === 'normal' ? (
 							<div
+								className="eb-color-group"
 								style={ {
 									marginTop: '12px',
-									display: 'flex',
-									flexDirection: 'column',
-									gap: '10px',
+									marginBottom: 0,
 								} }
 							>
 								<ThemeColorControl
@@ -1998,11 +2044,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							</div>
 						) : (
 							<div
+								className="eb-color-group"
 								style={ {
 									marginTop: '12px',
-									display: 'flex',
-									flexDirection: 'column',
-									gap: '10px',
+									marginBottom: 0,
 								} }
 							>
 								<ThemeColorControl

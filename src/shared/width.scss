@@ -49,12 +49,15 @@
 }
 
 // Outer wrapper scaling for blocks whose border/background/ratio lives on the root element (Form and Dynamic Image).
-@mixin eb-outer-box-width( $block-selector ) {
+@mixin eb-outer-box-width( $block-selector, $center-by-default: true ) {
 	#{ $block-selector }.eb-has-custom-width {
 		width: var(--eb-width, 100%);
 		max-width: 100%;
 		min-width: 0;
-		margin-inline: auto;
+
+		@if $center-by-default {
+			margin-inline: auto;
+		}
 	}
 
 	.is-layout-constrained > #{ $block-selector }.eb-has-custom-width:not(.alignwide):not(.alignfull) {

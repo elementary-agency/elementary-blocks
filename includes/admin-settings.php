@@ -96,10 +96,6 @@ function elementary_blocks_resolve_admin_menu_position(): string {
  * Returns the monochrome Elementary Blocks mark as a static Base64 SVG data URI
  * compatible with WordPress admin's native svg-painter.js color scheme tinting.
  *
- * Converted 1:1 from the 256x256 brand icon geometry into an optical 20x20 compound
- * evenodd path (fill="#a7aaad", zero stroke/fill="none") so it matches surrounding
- * Dashicons across all WordPress admin color schemes and hover/active states.
- *
  * @return string
  */
 function elementary_blocks_get_admin_menu_icon(): string {
@@ -175,7 +171,6 @@ function elementary_blocks_enqueue_admin_styles( string $hook_suffix ): void {
 		.eb-admin-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
 		.eb-admin-badge--ok { background: #dcfce7; color: #166534; }
 		.eb-admin-badge--warn { background: #fef3c7; color: #92400e; }
-		.eb-admin-badge--neutral { background: #e0f2fe; color: #075985; }
 		.eb-admin-card__desc { margin: 0; font-size: 13px; color: #64748b; line-height: 1.45; }
 		.eb-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
 		.eb-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
@@ -200,10 +195,9 @@ function elementary_blocks_render_settings_page(): void {
 		return;
 	}
 
-	$modules         = elementary_blocks_get_modules();
-	$active          = elementary_blocks_get_active_modules();
-	$cf7_active      = elementary_blocks_is_cf7_active();
-	$polylang_active = elementary_blocks_is_polylang_active();
+	$modules    = elementary_blocks_get_modules();
+	$active     = elementary_blocks_get_active_modules();
+	$cf7_active = elementary_blocks_is_cf7_active();
 	?>
 	<div class="wrap eb-admin-wrap">
 		<?php settings_errors(); ?>
@@ -244,18 +238,6 @@ function elementary_blocks_render_settings_page(): void {
 									<?php else : ?>
 										<span class="eb-admin-badge eb-admin-badge--warn">
 											<?php echo esc_html__( 'CF7 Inactive', 'elementary-blocks' ); ?>
-										</span>
-									<?php endif; ?>
-								<?php endif; ?>
-
-								<?php if ( ! empty( $meta['check_polylang'] ) ) : ?>
-									<?php if ( $polylang_active ) : ?>
-										<span class="eb-admin-badge eb-admin-badge--ok">
-											<?php echo esc_html__( 'Polylang Active', 'elementary-blocks' ); ?>
-										</span>
-									<?php else : ?>
-										<span class="eb-admin-badge eb-admin-badge--neutral">
-											<?php echo esc_html__( 'Standalone Mode', 'elementary-blocks' ); ?>
 										</span>
 									<?php endif; ?>
 								<?php endif; ?>

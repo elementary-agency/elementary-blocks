@@ -2,14 +2,14 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/language-switcher",
-	"version": "1.3.0",
+	"version": "1.3.1",
 	"title": "Elementary Language Switcher",
 	"category": "elementary",
-	"description": "FSE header and core/navigation language switcher with dropdown, single button & inline list modes, adaptive navigation colors, WP Font Library typography, local SVG flags and optional Polylang sync.",
+	"description": "Standalone FSE header and core/navigation language switcher with automatic URL slug detection, dropdown, single button & inline list modes, adaptive navigation colors, WP Font Library typography and 62 local SVG flags.",
 	"keywords": [
 		"language",
 		"switcher",
-		"polylang",
+		"multilingual",
 		"translation",
 		"header",
 		"navigation",
@@ -36,10 +36,6 @@
 		}
 	},
 	"attributes": {
-		"sourceMode": {
-			"type": "string",
-			"default": "manual"
-		},
 		"items": {
 			"type": "array",
 			"default": [
@@ -68,29 +64,13 @@
 				"type": "object"
 			}
 		},
+		"autoDetectUrl": {
+			"type": "boolean",
+			"default": true
+		},
 		"hideCurrent": {
 			"type": "boolean",
 			"default": true
-		},
-		"pllHideUntranslated": {
-			"type": "boolean",
-			"default": false
-		},
-		"pllForceHome": {
-			"type": "boolean",
-			"default": true
-		},
-		"pllHideEmpty": {
-			"type": "boolean",
-			"default": false
-		},
-		"englishFlag": {
-			"type": "string",
-			"default": "us"
-		},
-		"flagOverrides": {
-			"type": "string",
-			"default": ""
 		},
 		"modeDesktop": {
 			"type": "string",

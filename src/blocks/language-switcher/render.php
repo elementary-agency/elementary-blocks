@@ -1,6 +1,7 @@
 <?php
 /**
  * Server-side dynamic renderer for Elementary Language Switcher (elementary/language-switcher).
+ * Runs 100% standalone using configured language URLs with boundary-safe automatic URL slug detection.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Default block content.
@@ -80,7 +81,18 @@ if ( ! function_exists( 'elementary_blocks_lang_normalize_manual_items' ) ) {
 				$slug = 'lang-' . ( $idx + 1 );
 			}
 
-			$raw_url   = isset( $item['url'] ) && is_string( $item['url'] ) ? trim( $item['url'] ) : '#';
+			$raw_url = isset( $item['url'] ) && is_string( $item['url'] ) ? trim( $item['url'] ) : '#';
+			if (
+				'' !== $raw_url &&
+				0 !== strpos( $raw_url, '/' ) &&
+				0 !== strpos( $raw_url, '#' ) &&
+				0 !== strpos( $raw_url, '?' ) &&
+				false === strpos( $raw_url, ':' ) &&
+				false === strpos( $raw_url, '.' )
+			) {
+				$raw_url = '/' . $raw_url;
+			}
+
 			$clean_url = '' !== $raw_url ? esc_url_raw( $raw_url ) : '#';
 
 			$clean[] = array(
@@ -97,6 +109,146 @@ if ( ! function_exists( 'elementary_blocks_lang_normalize_manual_items' ) ) {
 		}
 
 		return $clean;
+	}
+}
+
+if ( ! function_exists( 'elementary_blocks_lang_normalize_match_path' ) ) {
+	/**
+	 * Normalizes a URL path into a lowercased, slash-bounded path relative to the unfiltered WP install root.
+	 *
+	 * @param string $raw_path  Raw URL path.
+	 * @param string $base_path Unfiltered site subdirectory base path (e.g. '/blog' or '').
+	 * @return string Normalized boundary-safe path ('/' or '/en/' or '/en/about/').
+	 */
+	function elementary_blocks_lang_normalize_match_path( string $raw_path, string $base_path = '' ): string {
+		$decoded    = rawurldecode( trim( $raw_path ) );
+		$normalized = '/' . ltrim( $decoded, '/' );
+		$normalized = (string) preg_replace( '#/+#', '/', $normalized );
+		$normalized = strtolower( $normalized );
+
+		if ( '' !== $base_path ) {
+			if ( $normalized === $base_path ) {
+				$normalized = '/';
+			} elseif ( 0 === strpos( $normalized, $base_path . '/' ) ) {
+				$normalized = substr( $normalized, strlen( $base_path ) );
+				$normalized = '/' . ltrim( (string) $normalized, '/' );
+			}
+		}
+
+		return '/' === $normalized ? '/' : trailingslashit( $normalized );
+	}
+}
+
+if ( ! function_exists( 'elementary_blocks_lang_detect_active_index' ) ) {
+	/**
+	 * Determines the active language item index by matching the current request host,
+	 * query parameters and longest boundary-safe path prefix against configured item URLs.
+	 *
+	 * @param array<int, array<string, mixed>> $items Normalized language items.
+	 * @return int Matched item index or -1 when no URL matches.
+	 */
+	function elementary_blocks_lang_detect_active_index( array $items ): int {
+		if ( empty( $items ) ) {
+			return -1;
+		}
+
+		// Read unfiltered 'home' option so language plugins filtering home_url() do not strip language slugs.
+		$raw_home  = (string) get_option( 'home', '' );
+		$site_host = strtolower( (string) wp_parse_url( $raw_home, PHP_URL_HOST ) );
+		$home_path = (string) wp_parse_url( $raw_home, PHP_URL_PATH );
+		$base_path = strtolower( untrailingslashit( '/' . ltrim( $home_path, '/' ) ) );
+		if ( '/' === $base_path ) {
+			$base_path = '';
+		}
+
+		$raw_http_host = isset( $_SERVER['HTTP_HOST'] ) && is_string( $_SERVER['HTTP_HOST'] )
+			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) )
+			: $site_host;
+		$req_host      = strtolower( (string) preg_replace( '/:\d+$/', '', $raw_http_host ) );
+		if ( '' === $req_host ) {
+			$req_host = $site_host;
+		}
+
+		$raw_req_uri   = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
+			? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) )
+			: '/';
+		$req_path_raw  = (string) wp_parse_url( $raw_req_uri, PHP_URL_PATH );
+		$req_query_raw = (string) wp_parse_url( $raw_req_uri, PHP_URL_QUERY );
+		$req_query_map = array();
+		if ( '' !== $req_query_raw ) {
+			wp_parse_str( $req_query_raw, $req_query_map );
+		}
+
+		$strip_req_sub = ( '' === $req_host || '' === $site_host || $req_host === $site_host );
+		$norm_req_path = elementary_blocks_lang_normalize_match_path(
+			$req_path_raw,
+			$strip_req_sub ? $base_path : ''
+		);
+
+		$best_idx   = -1;
+		$best_score = -1;
+
+		foreach ( $items as $idx => $item ) {
+			$raw_item_url = isset( $item['url'] ) && is_string( $item['url'] ) ? trim( $item['url'] ) : '';
+			if ( '' === $raw_item_url || 0 === strpos( $raw_item_url, '#' ) ) {
+				continue;
+			}
+
+			$lower_url = strtolower( $raw_item_url );
+			if ( 0 === strpos( $lower_url, 'mailto:' ) || 0 === strpos( $lower_url, 'tel:' ) ) {
+				continue;
+			}
+
+			$item_host  = strtolower( (string) wp_parse_url( $raw_item_url, PHP_URL_HOST ) );
+			$host_bonus = 0;
+
+			if ( '' !== $item_host ) {
+				if ( '' !== $req_host && $item_host !== $req_host ) {
+					continue;
+				}
+				if ( '' !== $site_host && $item_host !== $site_host ) {
+					$host_bonus = 1000;
+				}
+			}
+
+			$item_query_raw = (string) wp_parse_url( $raw_item_url, PHP_URL_QUERY );
+			$query_bonus    = 0;
+			if ( '' !== $item_query_raw ) {
+				$item_query_map = array();
+				wp_parse_str( $item_query_raw, $item_query_map );
+				if ( ! empty( $item_query_map ) ) {
+					$all_params_match = true;
+					foreach ( $item_query_map as $q_key => $q_val ) {
+						if ( ! isset( $req_query_map[ $q_key ] ) || (string) $req_query_map[ $q_key ] !== (string) $q_val ) {
+							$all_params_match = false;
+							break;
+						}
+					}
+					if ( ! $all_params_match ) {
+						continue;
+					}
+					$query_bonus = 50;
+				}
+			}
+
+			$item_path_raw  = (string) wp_parse_url( $raw_item_url, PHP_URL_PATH );
+			$strip_item_sub = ( '' === $item_host || $item_host === $site_host );
+			$norm_item_path = elementary_blocks_lang_normalize_match_path(
+				$item_path_raw,
+				$strip_item_sub ? $base_path : ''
+			);
+
+			$matched = ( '/' === $norm_item_path ) || ( 0 === strpos( $norm_req_path, $norm_item_path ) );
+			if ( $matched ) {
+				$score = strlen( $norm_item_path ) + $host_bonus + $query_bonus;
+				if ( $score > $best_score ) {
+					$best_score = $score;
+					$best_idx   = $idx;
+				}
+			}
+		}
+
+		return $best_idx;
 	}
 }
 
@@ -118,7 +270,7 @@ if ( ! function_exists( 'elementary_blocks_lang_render_item_inner_html' ) ) {
 
 		$icon_html = '';
 		if ( $use_globe ) {
-			$icon_html = '<span class="eb-lang__globe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M3.6 12H20.4M12 3C14.35 5.4 15.7 8.6 15.7 12C15.7 15.4 14.35 18.6 12 21C9.65 18.6 8.3 15.4 8.3 12C8.3 8.6 9.65 5.4 12 3Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+			$icon_html = '<span class="eb-lang__globe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" style="fill:none" xmlns="http://www.w3.org/2000/svg" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.75 12H20.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>';
 		} elseif ( $show_flag ) {
 			$icon_html = elementary_blocks_lang_render_flag_html( $item, $flag_shape, $flag_size );
 		}
@@ -154,21 +306,23 @@ if ( ! function_exists( 'elementary_blocks_render_language_switcher' ) ) {
 	 * @param WP_Block|null        $block      Block instance (for core/navigation context sync).
 	 */
 	function elementary_blocks_render_language_switcher( array $attributes, ?WP_Block $block ): void {
-		$source_mode = elementary_blocks_sanitize_enum(
-			$attributes['sourceMode'] ?? 'manual',
-			array( 'manual', 'polylang' ),
-			'manual'
-		);
-
-		$all_items = ( 'polylang' === $source_mode )
-			? elementary_blocks_lang_get_polylang_items( $attributes )
-			: elementary_blocks_lang_normalize_manual_items( $attributes['items'] ?? array() );
+		$all_items = elementary_blocks_lang_normalize_manual_items( $attributes['items'] ?? array() );
 
 		if ( empty( $all_items ) ) {
 			return;
 		}
 
+		$auto_detect  = ! isset( $attributes['autoDetectUrl'] ) || ! empty( $attributes['autoDetectUrl'] );
 		$hide_current = ! isset( $attributes['hideCurrent'] ) || ! empty( $attributes['hideCurrent'] );
+
+		if ( $auto_detect ) {
+			$detected_idx = elementary_blocks_lang_detect_active_index( $all_items );
+			if ( $detected_idx >= 0 ) {
+				foreach ( $all_items as $idx => $item ) {
+					$all_items[ $idx ]['isCurrent'] = ( $idx === $detected_idx );
+				}
+			}
+		}
 
 		$current_item = null;
 		$other_items  = array();
@@ -181,8 +335,10 @@ if ( ! function_exists( 'elementary_blocks_render_language_switcher' ) ) {
 		}
 
 		if ( null === $current_item ) {
-			$current_item = $all_items[0];
-			$other_items  = array_slice( $all_items, 1 );
+			$current_item              = $all_items[0];
+			$current_item['isCurrent'] = true;
+			$all_items[0]['isCurrent'] = true;
+			$other_items               = array_slice( $all_items, 1 );
 		}
 
 		$valid_modes  = array( 'dropdown', 'button', 'inline' );
@@ -432,8 +588,8 @@ if ( ! function_exists( 'elementary_blocks_render_language_switcher' ) ) {
 							?>
 							<?php if ( $show_chevron ) : ?>
 								<span class="eb-lang__chevron" aria-hidden="true">
-									<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-										<path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="<?php echo esc_attr( $chevron_stroke ); ?>" stroke-linecap="round" stroke-linejoin="round" />
+									<svg viewBox="0 0 24 24" fill="none" style="fill:none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+										<path d="M6 9L12 15L18 9" fill="none" stroke="currentColor" stroke-width="<?php echo esc_attr( $chevron_stroke ); ?>" stroke-linecap="round" stroke-linejoin="round" />
 									</svg>
 								</span>
 							<?php endif; ?>

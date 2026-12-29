@@ -21,9 +21,6 @@ import {
 	Button,
 	Spinner,
 	Notice,
-	Dropdown,
-	ColorPalette,
-	ColorIndicator,
 	ToolbarGroup,
 	ToolbarButton,
 } from '@wordpress/components';
@@ -32,12 +29,12 @@ import {
 	useEditorColorPalettes,
 	useFontLibraryOptions,
 	buildWidthVars,
-	isTransparentColor,
 } from '../../shared/editor-utils';
 import {
 	ResponsiveLabel,
 	ContainerWidthControl,
 	StateTabs,
+	ThemeColorControl,
 } from '../../shared/components';
 
 const WEIGHT_OPTIONS = [
@@ -143,102 +140,15 @@ function OptionalRange( {
 	);
 }
 
-function FormColorControl( {
-	label,
-	value,
-	palettes,
-	allowTransparent = true,
-	onChange,
-} ) {
-	const isUnset = ! value || String( value ).trim() === '';
-	const transparentActive = ! isUnset && isTransparentColor( value );
-
-	let displayValue = __( 'Default', 'elementary-blocks' );
-	if ( transparentActive ) {
-		displayValue = __( 'Transparent', 'elementary-blocks' );
-	} else if ( ! isUnset ) {
-		displayValue = value;
-	}
-
+function FormColorControl( { label, value, palettes, onChange } ) {
 	return (
-		<div className="eb-color-row">
-			<span className="eb-color-row__label">{ label }</span>
-			<Dropdown
-				popoverProps={ { placement: 'left-start' } }
-				renderToggle={ ( { isOpen, onToggle } ) => (
-					<button
-						type="button"
-						className={ `eb-color-row__trigger${
-							transparentActive ? ' is-transparent' : ''
-						}` }
-						onClick={ onToggle }
-						aria-expanded={ isOpen }
-						aria-label={ sprintf(
-							/* translators: %s: Color control label. */
-							__( 'Select %s', 'elementary-blocks' ),
-							label
-						) }
-					>
-						<ColorIndicator
-							colorValue={
-								isUnset
-									? undefined
-									: transparentActive
-									? 'transparent'
-									: value
-							}
-						/>
-						<span className="eb-color-row__value">
-							{ displayValue }
-						</span>
-					</button>
-				) }
-				renderContent={ () => (
-					<div className="eb-color-popover">
-						<div className="eb-color-popover__header">
-							<span>{ label }</span>
-							<div className="eb-color-popover__actions">
-								{ allowTransparent && (
-									<Button
-										variant={
-											transparentActive
-												? 'secondary'
-												: 'tertiary'
-										}
-										size="small"
-										onClick={ () =>
-											onChange( 'transparent' )
-										}
-									>
-										{ __(
-											'Transparent',
-											'elementary-blocks'
-										) }
-									</Button>
-								) }
-								<Button
-									variant="tertiary"
-									size="small"
-									disabled={ isUnset }
-									onClick={ () => onChange( '' ) }
-								>
-									{ __( 'Default', 'elementary-blocks' ) }
-								</Button>
-							</div>
-						</div>
-						<ColorPalette
-							colors={ palettes }
-							value={ isUnset ? undefined : value }
-							onChange={ ( nextColor ) =>
-								onChange( nextColor || '' )
-							}
-							enableAlpha={ true }
-							clearable={ false }
-						/>
-					</div>
-				) }
-			/>
-		</div>
+		<ThemeColorControl
+			label={ label }
+			value={ value }
+			defaultValue=""
+			palettes={ palettes }
+			onChange={ onChange }
+		/>
 	);
 }
 
